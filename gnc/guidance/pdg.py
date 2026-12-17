@@ -61,12 +61,16 @@ class PDGSolver:
         tan_gs = math.tan(math.radians(glide_slope_deg))
         cos_tilt = math.cos(math.radians(vehicle.max_tilt_deg))
         r, v, z, u, s = self.r, self.v, self.z, self.u, self.s
+        # Translational dynamics: exact for constant u on each interval, no drag.
+        dynamics = []
+        for k in range(N):
+            dynamics += [v[k + 1] == v[k] + self.p_dt * u[k] + self.p_dt * g,
+                         r[k + 1] == r[k] + self.p_dt * v[k] + self.p_dt2 * u[k] + self.p_dt2 * g]
+        # Everything else. The drag-aware planner in scvx.py reuses this list unchanged.
         cons = [r[0] == self.p_r0, v[0] == self.p_v0, z[0] == self.p_z0,
                 r[N] == self.target, v[N] == self.v_final]
         for k in range(N):
             cons += [
-                v[k + 1] == v[k] + self.p_dt * u[k] + self.p_dt * g,
-                r[k + 1] == r[k] + self.p_dt * v[k] + self.p_dt2 * u[k] + self.p_dt2 * g,
                 z[k + 1] == z[k] - self.p_adt * s[k] - self.p_dz[k],
                 cp.norm(u[k]) <= s[k],
                 u[k, 2] >= cos_tilt * s[k],                          # tilt limit
@@ -77,7 +81,8 @@ class PDGSolver:
             cons += [z[k] >= self.p_zlo[k], z[k] <= self.p_zhi[k],
                      cp.norm(r[k, :2] - self.target[:2]) * tan_gs <= r[k, 2] - self.target[2]]
         cons += [z[N] >= math.log(vehicle.m_dry)]            # cannot burn below dry mass
-        self.prob = cp.Problem(cp.Maximize(z[N]), cons)   # max final mass = min fuel
+        self.path_constraints = cons
+        self.prob = cp.Problem(cp.Maximize(z[N]), dynamics + cons)   # max final mass = min fuel
         assert self.prob.is_dcp(dpp=True)
 
     def _set_params(self, r0, v0, m0, tgo):

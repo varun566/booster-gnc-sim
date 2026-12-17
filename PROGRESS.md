@@ -32,3 +32,11 @@
 - Decision: "entry max-Q without the burn" means the state at entry-burn start, falling with engines off.
 - Known limit: the millimetre-level nominal miss reflects a mission with no dispersions and perfect navigation. The dispersion benchmark is the meaningful accuracy number.
 - Next: Phase 4, guidance upgrades.
+
+## Phase 4: guidance upgrades
+- Done: drag study at four drag levels, SCvx planner (stretch goal), guidance-rate and gate-height sweep, `scripts/guidance_tradeoffs.py`.
+- Results: 71 tests pass. SCvx converges in 3 to 4 iterations on the nominal cases. Numbers are in `results/guidance_tradeoffs.json`.
+- Finding: the first SCvx version held drag constant over each step and crashed from the fast start (30 m/s at half drag). Planning with spare thrust or longer burns did not fix it. Averaging drag over each step did.
+- Finding: a 20 m gate wastes propellant, because the terminal phase descends at 1 m/s. Some cases run out.
+- Decision: the mission still uses the drag-free PDG, as the plan specifies. SCvx is a drop-in replacement but takes several times longer per plan.
+- Next: Phase 5, test suite.

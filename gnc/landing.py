@@ -12,6 +12,23 @@ from .dynamics import flat
 from .integrate import rk4_step
 
 
+def fly_open_loop(solver, plan, r0, v0, m0, sim_dt=0.02, **dispersions):
+    """Fly a plan with no feedback and return the state at its final time.
+
+    This isolates what the planning model left out. `dispersions` go to dynamics.flat.
+    """
+    cmd = {"u": np.zeros(3)}
+    f = flat(solver.veh, lambda t, x: cmd["u"] * x[6], **dispersions)
+    x = np.concatenate([r0, v0, [m0]]).astype(float)
+    steps = max(round(plan["dt"] / sim_dt), 1)
+    h = plan["dt"] / steps
+    for u in plan["u"]:                            # zero-order hold, as in the plan
+        cmd["u"] = u
+        for _ in range(steps):
+            x = rk4_step(f, 0.0, x, h)
+    return x
+
+
 def fly_landing(solver, r0, v0, m0, tf, wind=(0.0, 0.0, 0.0), thrust_scale=1.0,
                 isp_scale=1.0, cd_scale=1.0, guidance_dt=0.25, sim_dt=0.02, freeze_tgo=0.5,
                 descent_rate=1.0, k_vel=2.0, record=False):
