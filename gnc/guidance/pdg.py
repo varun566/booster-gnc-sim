@@ -145,3 +145,25 @@ class PDGSolver:
                 d = a + gr * (b - a)
                 fd = cost(d)
         return 0.5 * (a + b)
+
+
+def find_ignition(solver: PDGSolver, r: np.ndarray, v: np.ndarray, m: np.ndarray,
+                  reserve: float) -> tuple[int, float] | None:
+    """Landing-burn ignition search along an unpowered trajectory sampled in time (ENU frame).
+
+    Steps forward in time and returns (sample index, time of flight) for the first sample where
+    PDG is feasible and lands with at least `reserve` kg above dry mass. Returns None if there is none.
+    """
+    for k in range(len(m)):
+        if r[k, 2] <= solver.target[2]:
+            break                        # at or below the gate, too late to plan
+        # Braking at constant deceleration from speed V over height h takes t = 2h / V.
+        t_ref = 2.0 * (r[k, 2] - solver.target[2]) / max(-v[k, 2], 1.0)
+        best_fuel, best_tf = math.inf, 0.0
+        for tf in t_ref * np.linspace(0.7, 1.5, 9):
+            sol = solver.solve(r[k], v[k], m[k], tf)
+            if sol["ok"] and sol["fuel"] < best_fuel:
+                best_fuel, best_tf = sol["fuel"], float(tf)
+        if m[k] - best_fuel >= solver.veh.m_dry + reserve:
+            return k, best_tf
+    return None

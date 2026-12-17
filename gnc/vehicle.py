@@ -53,3 +53,21 @@ class Vehicle:
         if self.cd_table is None:
             return self.cd
         return float(np.interp(mach, self.cd_table[0], self.cd_table[1]))
+
+# ILLUSTRATIVE drag curve for a booster falling engines-first, which is blunter: (Mach, Cd).
+ILLUSTRATIVE_CD_ENTRY_TABLE = (
+    (0.0, 0.6, 0.8, 1.0, 1.1, 1.3, 1.7, 2.5, 4.0, 8.0),
+    (0.85, 0.90, 1.05, 1.35, 1.45, 1.40, 1.30, 1.20, 1.15, 1.10),
+)
+
+
+def engine_cluster(n_engines: int, m_dry: float, cd_table, thrust_sl: float = 1.2e6,
+                   isp_sl: float = 280.0, isp_vac: float = 310.0, min_throttle: float = 0.25,
+                   area: float = 10.5) -> Vehicle:
+    """Vehicle with `n_engines` identical illustrative engines running."""
+    # Same mass flow at sea level and in vacuum gives p0 * A_exit = T_sl * (Isp_vac / Isp_sl - 1).
+    exit_area = thrust_sl * (isp_vac / isp_sl - 1.0) / P0_SEA_LEVEL
+    return Vehicle(thrust_max=n_engines * thrust_sl, thrust_min=min_throttle * n_engines * thrust_sl,
+                   isp=isp_sl, isp_vac=isp_vac, exit_area=n_engines * exit_area,
+                   mdot_max=n_engines * thrust_sl / (isp_sl * G0), m_dry=m_dry, area=area,
+                   cd_table=cd_table)

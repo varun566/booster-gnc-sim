@@ -14,13 +14,14 @@ from .integrate import rk4_step
 
 def fly_landing(solver, r0, v0, m0, tf, wind=(0.0, 0.0, 0.0), thrust_scale=1.0,
                 isp_scale=1.0, cd_scale=1.0, guidance_dt=0.25, sim_dt=0.02, freeze_tgo=0.5,
-                descent_rate=1.0, k_vel=2.0):
+                descent_rate=1.0, k_vel=2.0, record=False):
     veh = solver.veh
     state = {"T": np.zeros(3)}
     x = np.concatenate([r0, v0, [m0]]).astype(float)
     f = flat(veh, lambda t, xx: state["T"], wind, thrust_scale, isp_scale, cd_scale)
     t, next_guid, solves, fails, plan, plan_t0 = 0.0, 0.0, 0, 0, None, 0.0
     out_of_prop = False
+    history = []                                   # rows of [t, state (7), commanded thrust (3)]
     t_limit = 3.0 * tf
     while x[2] > 0.0 and t < t_limit:
         tgo = tf - t
@@ -53,9 +54,12 @@ def fly_landing(solver, r0, v0, m0, tf, wind=(0.0, 0.0, 0.0), thrust_scale=1.0,
         elif Tn > 0:
             T = T * np.clip(Tn, veh.thrust_min, veh.thrust_max) / Tn
         state["T"] = T
+        if record:
+            history.append(np.concatenate([[t], x, T]))
         x = rk4_step(f, t, x, sim_dt)
         t += sim_dt
     return {"t": t, "r": x[:3], "v": x[3:6], "m": x[6], "fuel": m0 - x[6],
             "miss": float(np.linalg.norm(x[:2] - solver.target[:2])),
             "touchdown_speed": float(np.linalg.norm(x[3:6])),
-            "solves": solves, "fails": fails, "out_of_prop": out_of_prop}
+            "solves": solves, "fails": fails, "out_of_prop": out_of_prop,
+            "history": np.array(history)}

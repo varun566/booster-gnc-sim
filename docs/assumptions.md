@@ -17,4 +17,8 @@ Each row states what the model assumes and what would change if the assumption w
 | 11 | No engine start-up or shutdown transients. | Ignition and cutoff would need lead times. |
 | 12 | Navigation is perfect. Guidance sees the true state. | State errors would pass directly into landing error. |
 | 13 | The engine can throttle continuously between its minimum and maximum thrust. | Quantized throttle would add a small velocity ripple. |
-| 14 | All vehicle numbers are illustrative and do not describe any real vehicle. | Not applicable. |
+| 14 | The impact predictor uses the same vehicle and atmosphere models as the simulation. | In flight the two differ, so the impact point would have kilometre-scale errors and the booster would need steering during entry. |
+| 15 | The boostback target accounts for the planned entry burn. After boostback cutoff nothing steers the booster until the landing burn. | With real errors, entry-burn steering or aerodynamic fins would have to remove the remaining miss. |
+| 16 | The nominal mission has no wind or parameter dispersions. Dispersions are tested on the landing burn only. | A full-mission Monte Carlo would need assumption 15 fixed first. |
+| 17 | Stage separation is instant and gives no push. The upper stage is not simulated after separation. | A real separation adds a small velocity change. |
+| 18 | All vehicle numbers are illustrative and do not describe any real vehicle. | Not applicable. |

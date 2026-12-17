@@ -21,3 +21,14 @@
 - Fix: the atmosphere returned zero pressure at exactly 86 km. It now returns the model value there and zero above.
 - Open: none.
 - Next: Phase 3, full mission.
+
+## Phase 3: full mission
+- Done: ascent program, events with bisection, IIP predictor, boostback, entry burn, ignition search, `mission.py`, `scripts/run_mission.py`.
+- Results: 63 tests pass. The nominal mission lands well inside 1 m at 1.0 m/s, and the entry burn takes entry max-Q from 344 kPa to 63 kPa against an 80 kPa limit. The final numbers are in `results/mission.json`.
+- Checked by hand: the same config also lands with dt of 0.05 and 0.2 s, from the equator, from 45 degrees north on a 60 degree azimuth, and with the landing zone moved about 5 km west.
+- Decision: the illustrative vehicle (6 engines of 1.2 MN at sea level, 30 t dry) was sized with a parameter sweep. The first sizing, with 0.9 MN engines, could not stop the booster on one engine. This tunes the vehicle design, not a benchmark.
+- Decision: boostback thrusts horizontally from the impact point toward the landing zone. This starts out against the horizontal velocity, as the plan says, and it also removes cross-range error.
+- Decision: boostback targets the impact point that includes the planned entry burn, because that burn removes range.
+- Decision: "entry max-Q without the burn" means the state at entry-burn start, falling with engines off.
+- Known limit: the millimetre-level nominal miss reflects a mission with no dispersions and perfect navigation. The dispersion benchmark is the meaningful accuracy number.
+- Next: Phase 4, guidance upgrades.
