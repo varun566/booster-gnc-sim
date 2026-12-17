@@ -1,4 +1,6 @@
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -126,3 +128,19 @@ def test_state_is_continuous_between_phases(mission):
     jump = np.linalg.norm(np.diff(x[:, :3], axis=0) - 0.5 * (x[1:, 3:6] + x[:-1, 3:6]) * dt[:, None], axis=1)
     assert jump.max() < 1.0
     assert np.linalg.norm(np.diff(x[:, 3:6], axis=0), axis=1).max() < 60.0 * max(dt.max(), 0.1)
+
+
+@pytest.mark.slow
+def test_nominal_mission_matches_golden_file(mission):
+    """Tolerances allow for solver differences between platforms after landing-burn ignition."""
+    golden = json.loads((Path(__file__).parent / "golden_mission.json").read_text())
+    s = mission["summary"]
+    for got, ref in zip(s["events"], golden["events"], strict=True):
+        assert got["event"] == ref["event"]
+        loose = ref["event"] == "touchdown"
+        assert got["t_s"] == pytest.approx(ref["t_s"], abs=3.0 if loose else 0.6)
+        assert got["altitude_m"] == pytest.approx(ref["altitude_m"], rel=0.05, abs=1.0)
+        assert got["air_speed_mps"] == pytest.approx(ref["air_speed_mps"], rel=0.01, abs=0.1)
+        assert got["mass_kg"] == pytest.approx(ref["mass_kg"], rel=0.02 if loose else 1e-3)
+    assert s["ascent_max_q_pa"] == pytest.approx(golden["ascent_max_q_pa"], rel=1e-3)
+    assert s["entry_max_q_with_burn_pa"] == pytest.approx(golden["entry_max_q_with_burn_pa"], rel=0.02)

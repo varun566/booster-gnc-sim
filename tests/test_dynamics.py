@@ -74,3 +74,39 @@ def test_rotation_changes_drag_only_inside_the_atmosphere():
     high = np.array([R_EARTH + 100e3, 0, 0, 0, 300.0, 0, 30_000.0])
     assert not np.allclose(still(0.0, low), turning(0.0, low))
     assert np.array_equal(still(0.0, high), turning(0.0, high))
+
+
+@pytest.mark.parametrize("t_burn", [2.0, 5.0, 10.0])
+@pytest.mark.parametrize("thrust", [180e3, 285e3, 390e3, 495e3, 600e3])
+def test_rocket_equation_grid(thrust, t_burn):
+    veh = Vehicle()
+    x0 = np.array([0, 0, 100e3, 0, 0, 0, 30_000.0])
+    _, xs = propagate(flat(veh, lambda t, x: np.array([0.0, 0.0, thrust])), x0, 0.0, t_burn, 0.02)
+    mf = 30_000.0 - thrust * t_burn / (veh.isp * G0)
+    assert xs[-1, 6] == pytest.approx(mf, rel=1e-9)
+    assert xs[-1, 5] == pytest.approx(veh.isp * G0 * math.log(30_000.0 / mf) - G0 * t_burn, rel=1e-8)
+
+
+@pytest.mark.parametrize("perigee_km,apogee_km", [(200, 200), (400, 400), (1000, 1000),
+                                                  (200, 2000), (400, 10_000)])
+def test_energy_conserved_for_five_orbits(perigee_km, apogee_km):
+    rp, ra = R_EARTH + 1e3 * perigee_km, R_EARTH + 1e3 * apogee_km
+    a = 0.5 * (rp + ra)
+    vp = math.sqrt(MU_EARTH * (2.0 / rp - 1.0 / a))           # vis-viva at perigee
+    period = 2.0 * math.pi * math.sqrt(a**3 / MU_EARTH)       # Kepler's third law
+    x0 = np.array([rp, 0, 0, 0, vp, 0, 1000.0])
+    _, xs = propagate(spherical(Vehicle(), lambda t, x: np.zeros(3)), x0, 0.0, 5 * period, 5.0)
+    assert specific_energy(xs[0]) == pytest.approx(-MU_EARTH / (2.0 * a), rel=1e-12)
+    drift = max(abs(specific_energy(x) / specific_energy(xs[0]) - 1.0) for x in xs)
+    assert drift < 1e-8
+    assert np.linalg.norm(xs[:, :3], axis=1).max() == pytest.approx(ra, rel=1e-5)
+
+
+def test_rk4_error_is_fourth_order():
+    """Halving the step should cut the position error by about 2^4 = 16."""
+    r = R_EARTH + 400e3
+    v, period = math.sqrt(MU_EARTH / r), 2 * math.pi * math.sqrt(r**3 / MU_EARTH)
+    f = spherical(Vehicle(), lambda t, x: np.zeros(3))
+    x0 = np.array([r, 0, 0, 0, v, 0, 1000.0])
+    err = [np.linalg.norm(propagate(f, x0, 0.0, period, period / n)[1][-1, :3] - x0[:3]) for n in (100, 200)]
+    assert 13.0 < err[0] / err[1] < 40.0

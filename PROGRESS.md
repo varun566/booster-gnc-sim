@@ -40,3 +40,9 @@
 - Finding: a 20 m gate wastes propellant, because the terminal phase descends at 1 m/s. Some cases run out.
 - Decision: the mission still uses the drag-free PDG, as the plan specifies. SCvx is a drop-in replacement but takes several times longer per plan.
 - Next: Phase 5, test suite.
+
+## Phase 5: test suite
+- Done: every parametrized group in the plan, the golden mission file, and a separate CI job for slow tests.
+- Results: 243 tests pass on local Python 3.12 and 3.11 (226 fast, 17 slow), in about 21 s.
+- Decision: the plan says "about 120" tests, but the groups it lists (87 altitudes, 50 PDG starts and others) add up to more. The count is the real pytest count. Most of it is parametrized cases, not separate test functions.
+- Next: Phase 6, benchmarks.

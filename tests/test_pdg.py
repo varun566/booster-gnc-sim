@@ -4,6 +4,7 @@ import time
 import numpy as np
 import pytest
 
+from gnc.constants import G0
 from gnc.guidance.pdg import PDGSolver
 from gnc.landing import fly_landing
 from gnc.vehicle import ILLUSTRATIVE_CD_TABLE, Vehicle
@@ -50,6 +51,7 @@ def test_resolve_is_fast(setup):
     assert np.median(times) < 0.25          # loose bound for CI runners
 
 
+@pytest.mark.slow
 def test_closed_loop_nominal_landing(setup):
     _, solver, tf = setup
     res = fly_landing(solver, R0, V0, M0, tf)
@@ -57,6 +59,7 @@ def test_closed_loop_nominal_landing(setup):
     assert res["touchdown_speed"] < 2.0
 
 
+@pytest.mark.slow
 def test_closed_loop_with_dispersions(setup):
     _, solver, tf = setup
     res = fly_landing(solver, R0, V0, M0, tf, wind=np.array([8.0, -5.0, 0.0]),
@@ -65,6 +68,7 @@ def test_closed_loop_with_dispersions(setup):
     assert res["touchdown_speed"] < 2.0
 
 
+@pytest.mark.slow
 def test_starter_landing_is_unchanged(setup):
     """Nominal closed-loop landing recorded from the starter: fuel 3308.19 kg, touchdown 0.99968 m/s."""
     _, solver, tf = setup
@@ -73,6 +77,7 @@ def test_starter_landing_is_unchanged(setup):
     assert res["touchdown_speed"] == pytest.approx(0.99968, abs=0.02)
 
 
+@pytest.mark.slow
 def test_landing_works_with_pressure_dependent_engine_and_mach_drag():
     veh = Vehicle(isp_vac=310.0, exit_area=0.6, cd_table=ILLUSTRATIVE_CD_TABLE)
     solver = PDGSolver(veh)
@@ -84,3 +89,49 @@ def test_landing_works_with_pressure_dependent_engine_and_mach_drag():
     res = fly_landing(solver, R0, V0, M0, tf)
     assert res["miss"] < 1.0
     assert res["touchdown_speed"] < 2.0
+
+
+def _random_starts(n=50, seed=11):
+    rng = np.random.default_rng(seed)
+    return [(np.array([*rng.uniform(-400, 400, 2), rng.uniform(1200, 2000)]),
+             np.array([*rng.uniform(-20, 20, 2), rng.uniform(-100, -60)]),
+             rng.uniform(24_500.0, 27_000.0)) for _ in range(n)]
+
+
+@pytest.mark.parametrize("case", range(50))
+def test_constraints_hold_from_random_starts(setup, case):
+    veh, solver, _ = setup
+    r0, v0, m0 = _random_starts()[case]
+    sol = solver.solve(r0, v0, m0, 24.0)
+    assert sol["ok"]
+    u = np.linalg.norm(sol["u"], axis=1)
+    T = np.linalg.norm(sol["thrust"], axis=1)
+    assert T.min() >= 0.99 * veh.thrust_min and T.max() <= 1.01 * veh.thrust_max
+    assert np.all(sol["u"][:, 2] >= math.cos(math.radians(veh.max_tilt_deg)) * u - 1e-3)
+    horiz = np.linalg.norm(sol["r"][:, :2], axis=1)
+    assert np.all(horiz * math.tan(math.radians(10.0)) <= sol["r"][:, 2] - solver.target[2] + 1e-2)
+    assert np.allclose(sol["r"][-1], solver.target, atol=1e-2)
+    assert np.allclose(sol["v"][-1], solver.v_final, atol=1e-2)
+    assert sol["m"][-1] >= veh.m_dry - 0.1
+    # Lossless: mass actually burned equals the flow for the thrust used, so the slack is tight.
+    burned = np.log(m0 / sol["m"][-1])
+    assert burned == pytest.approx(u.sum() * sol["dt"] / (veh.isp * G0), rel=1e-3)
+
+
+# One standard deviation of each dispersion in scripts/benchmark_pdg.py, applied at +3 sigma.
+THREE_SIGMA = {
+    "thrust": {"thrust_scale": 1.06}, "isp": {"isp_scale": 1.03}, "cd": {"cd_scale": 1.30},
+    "wind": {"wind": np.array([15.0, 15.0, 0.0])}, "mass": {"m0": 1.06 * M0},
+    "position": {"r0": R0 + np.array([150.0, 150.0, 300.0])},
+}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", THREE_SIGMA)
+def test_closed_loop_lands_at_three_sigma(setup, name):
+    _, solver, tf = setup
+    kw = {"r0": R0, "v0": V0, "m0": M0, "tf": tf} | THREE_SIGMA[name]
+    res = fly_landing(solver, **kw)
+    assert res["miss"] < 1.0
+    assert res["touchdown_speed"] < 2.0
+    assert not res["out_of_prop"]
