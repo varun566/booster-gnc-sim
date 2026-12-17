@@ -1,0 +1,5 @@
+numpy>=1.26
+scipy>=1.11
+cvxpy>=1.5
+clarabel>=0.7
+pytest>=8.0
