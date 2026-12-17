@@ -13,9 +13,9 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from gnc.guidance.pdg import PDGSolver          # noqa: E402
-from gnc.landing import fly_landing             # noqa: E402
-from gnc.vehicle import Vehicle                 # noqa: E402
+from gnc.guidance.pdg import PDGSolver  # noqa: E402
+from gnc.landing import fly_landing  # noqa: E402
+from gnc.vehicle import Vehicle  # noqa: E402
 
 R0 = np.array([400.0, -300.0, 1500.0])
 V0 = np.array([-20.0, 15.0, -90.0])
@@ -54,7 +54,8 @@ def run_case(args):
                       thrust_scale=c["thrust_scale"], isp_scale=c["isp_scale"],
                       cd_scale=c["cd_scale"])
     return {"case": i, "miss_m": res["miss"], "touchdown_mps": res["touchdown_speed"],
-            "fuel_kg": float(res["fuel"]), "solves": res["solves"], "fails": res["fails"], "out_of_prop": res["out_of_prop"],
+            "fuel_kg": float(res["fuel"]), "solves": res["solves"], "fails": res["fails"],
+            "out_of_prop": res["out_of_prop"],
             "wall_s": time.perf_counter() - t}
 
 
@@ -69,7 +70,8 @@ def bench_solve(n):
         _solver.solve(r0, v0, M0, _tf)
         times.append(time.perf_counter() - t)
     ms = 1000 * np.array(times)
-    print(f"solves={n} median={np.median(ms):.1f} ms p95={np.percentile(ms, 95):.1f} ms max={ms.max():.1f} ms")
+    print(f"solves={n} median={np.median(ms):.1f} ms p95={np.percentile(ms, 95):.1f} ms "
+          f"max={ms.max():.1f} ms")
 
 
 def bench_dispersion(cases, workers, seed, out):
@@ -95,7 +97,8 @@ def bench_dispersion(cases, workers, seed, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("solve"); s.add_argument("--n", type=int, default=200)
+    s = sub.add_parser("solve")
+    s.add_argument("--n", type=int, default=200)
     d = sub.add_parser("dispersion")
     d.add_argument("--cases", type=int, default=500)
     d.add_argument("--workers", type=int, default=os.cpu_count())

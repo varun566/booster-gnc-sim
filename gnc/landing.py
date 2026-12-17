@@ -7,12 +7,12 @@ absorbs thrust, Isp, drag and wind errors that the PDG model does not know about
 """
 import numpy as np
 
-from .dynamics import flat
 from .constants import G0
+from .dynamics import flat
 from .integrate import rk4_step
 
 
-def fly_landing(solver, r0, v0, m0, tf, wind=np.zeros(3), thrust_scale=1.0,
+def fly_landing(solver, r0, v0, m0, tf, wind=(0.0, 0.0, 0.0), thrust_scale=1.0,
                 isp_scale=1.0, cd_scale=1.0, guidance_dt=0.25, sim_dt=0.02, freeze_tgo=0.5,
                 descent_rate=1.0, k_vel=2.0):
     veh = solver.veh

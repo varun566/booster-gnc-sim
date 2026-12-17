@@ -11,15 +11,16 @@ closed loop only updates numbers and skips recompilation.
 Frame: local east-north-up (ENU), constant gravity, no drag in the plan.
 """
 import math
-import numpy as np
+
 import cvxpy as cp
+import numpy as np
 
 from ..constants import G0
 
 
 class PDGSolver:
     def __init__(self, vehicle, n_nodes=40, glide_slope_deg=10.0,
-                 target=np.array([0.0, 0.0, 10.0]), v_final=np.array([0.0, 0.0, -2.0]),
+                 target=(0.0, 0.0, 10.0), v_final=(0.0, 0.0, -2.0),
                  solver=cp.CLARABEL):
         self.veh = vehicle
         self.N = N = n_nodes
@@ -131,8 +132,10 @@ class PDGSolver:
         for _ in range(iters):
             if fc < fd:
                 b, d, fd = d, c, fc
-                c = b - gr * (b - a); fc = cost(c)
+                c = b - gr * (b - a)
+                fc = cost(c)
             else:
                 a, c, fc = c, d, fd
-                d = a + gr * (b - a); fd = cost(d)
+                d = a + gr * (b - a)
+                fd = cost(d)
         return 0.5 * (a + b)

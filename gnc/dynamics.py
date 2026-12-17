@@ -30,9 +30,10 @@ def spherical(vehicle, control):
     return f
 
 
-def flat(vehicle, control, wind=np.zeros(3), thrust_scale=1.0, isp_scale=1.0, cd_scale=1.0):
+def flat(vehicle, control, wind=(0.0, 0.0, 0.0), thrust_scale=1.0, isp_scale=1.0, cd_scale=1.0):
     """Landing-burn dynamics. `wind` is air velocity in ENU; scales model dispersions."""
     g = np.array([0.0, 0.0, -G0])
+    wind = np.asarray(wind, float)
     def f(t, x):
         r, v, m = x[:3], x[3:6], x[6]
         v_rel = v - wind

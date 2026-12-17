@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "booster-gnc-sim"
+version = "0.1.0"
+description = "3-DOF reusable booster trajectory simulator with convex powered descent guidance"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Venkata Shiva Varun Nagulapalli" }]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "cvxpy>=1.5",
+    "clarabel>=0.7",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["gnc*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::UserWarning"]
+markers = ["slow: closed-loop or full-mission runs, executed in a separate CI job"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741"]   # l, I, O as names: fine in math-heavy code
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402"]   # scripts add the repo root to sys.path before importing gnc

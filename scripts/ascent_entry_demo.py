@@ -11,11 +11,11 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from gnc.atmosphere import density           # noqa: E402
-from gnc.constants import R_EARTH            # noqa: E402
-from gnc.dynamics import spherical           # noqa: E402
-from gnc.integrate import rk4_step           # noqa: E402
-from gnc.vehicle import Vehicle              # noqa: E402
+from gnc.atmosphere import density  # noqa: E402
+from gnc.constants import R_EARTH  # noqa: E402
+from gnc.dynamics import spherical  # noqa: E402
+from gnc.integrate import rk4_step  # noqa: E402
+from gnc.vehicle import Vehicle  # noqa: E402
 
 stage = Vehicle(thrust_max=7.6e6, thrust_min=3.0e6, isp=300.0, m_dry=30_000.0, cd=0.5, area=10.5)
 M0, M_MECO = 549_000.0, 140_000.0            # liftoff mass; cutoff mass includes the upper stage

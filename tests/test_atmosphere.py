@@ -1,5 +1,6 @@
 import pytest
-from gnc.atmosphere import atmosphere, R0_GEOPOT
+
+from gnc.atmosphere import R0_GEOPOT, atmosphere
 
 # USSA76 layer-base values in geopotential altitude: (H m, T K, P Pa, rho kg/m^3)
 TABLE = [

@@ -1,9 +1,10 @@
 import math
+
 import numpy as np
 import pytest
 
 from gnc.constants import G0, MU_EARTH, R_EARTH
-from gnc.dynamics import flat, spherical, specific_energy
+from gnc.dynamics import flat, specific_energy, spherical
 from gnc.integrate import propagate
 from gnc.vehicle import Vehicle
 
