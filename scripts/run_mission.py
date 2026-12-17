@@ -4,25 +4,21 @@
 
 Writes results/mission.json (summary) and results/mission_trajectory.npz (samples for the plots).
 """
-import json
 import os
 import sys
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from gnc.mission import fly_mission
+from scripts.common import RESULTS, write_json
 
 
 def main() -> None:
     res = fly_mission()
-    out = os.path.join(ROOT, "results")
-    os.makedirs(out, exist_ok=True)
     s = res["summary"]
-    with open(os.path.join(out, "mission.json"), "w") as fh:
-        json.dump(s, fh, indent=2)
-    np.savez_compressed(os.path.join(out, "mission_trajectory.npz"), **res["trajectory"])
+    write_json("mission.json", s)
+    np.savez_compressed(os.path.join(RESULTS, "mission_trajectory.npz"), **res["trajectory"])
 
     print(f"{'event':<24}{'T+ s':>8}{'alt km':>9}{'speed m/s':>11}{'mass t':>9}")
     for e in s["events"]:

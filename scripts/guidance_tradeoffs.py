@@ -7,7 +7,6 @@
 2. sweep: guidance rate and terminal gate height, flown over the benchmark's dispersed cases.
 """
 import argparse
-import json
 import os
 import sys
 import time
@@ -15,14 +14,14 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from gnc.guidance.pdg import PDGSolver
 from gnc.guidance.scvx import SCvxSolver
 from gnc.landing import fly_landing, fly_open_loop
 from gnc.mission import MissionConfig
 from gnc.vehicle import Vehicle
 from scripts.benchmark_pdg import M0, R0, V0, sample_case
+from scripts.common import write_json
 
 # (vehicle, r0, v0, m0, time-of-flight search range). The second start is close to the nominal
 # mission's ignition state, where drag is about as strong as engine thrust.
@@ -108,9 +107,8 @@ def main() -> None:
         drag = list(ex.map(drag_case, jobs))
         sweep = list(ex.map(sweep_case, [(r, g, a.cases) for r in RATES_HZ for g in GATES_M]))
     plan_ms = time_planners()
-    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-    with open(os.path.join(ROOT, "results", "guidance_tradeoffs.json"), "w") as fh:
-        json.dump({"drag_study": drag, "plan_time_median_ms": plan_ms, "sweep": sweep}, fh, indent=2)
+    write_json("guidance_tradeoffs.json",
+               {"drag_study": drag, "plan_time_median_ms": plan_ms, "sweep": sweep})
     print(plan_ms)
     for row in drag + sweep:
         print("  ".join(f"{k}={v:.2f}" if isinstance(v, float) else f"{k}={v}" for k, v in row.items()))

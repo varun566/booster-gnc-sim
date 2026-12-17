@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup test test-fast lint bench plots mission
+.PHONY: setup test test-fast lint bench plots mission tables all
 
 setup:
 	python3 -m venv .venv
@@ -18,9 +18,18 @@ lint:
 bench:
 	$(PY) scripts/benchmark_pdg.py solve --n 200
 	$(PY) scripts/benchmark_pdg.py dispersion --cases 500 --seed 7
+	$(PY) scripts/benchmark_dynamics.py
+	$(PY) scripts/guidance_tradeoffs.py
+	$(PY) scripts/record_tests.py
+
+tables:
+	$(PY) scripts/make_readme_tables.py
 
 mission:
 	$(PY) scripts/run_mission.py
 
 plots:
 	$(PY) scripts/make_plots.py
+
+# Regenerate everything in results/ and the README tables.
+all: mission bench plots tables
