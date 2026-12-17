@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from gnc.constants import G0, MU_EARTH, R_EARTH
+from gnc.constants import G0, J2_EARTH, MU_EARTH, OMEGA_EARTH, R_EARTH
 from gnc.dynamics import flat, specific_energy, spherical
 from gnc.integrate import propagate
 from gnc.vehicle import Vehicle
@@ -37,3 +37,40 @@ def test_rocket_equation_with_constant_gravity():
     assert mf == pytest.approx(m0 - thrust / (veh.isp * G0) * t_burn, rel=1e-9)
     dv_expected = veh.isp * G0 * math.log(m0 / mf) - G0 * t_burn
     assert xs[-1, 5] == pytest.approx(dv_expected, rel=1e-8)
+
+
+# State after 50 s of powered flight through air, recorded from the starter prototype
+# before rotation, J2, variable Isp and Cd(Mach) were added.
+STARTER_X0 = np.array([R_EARTH + 20e3, 0, 0, 500.0, 1500.0, 100.0, 30_000.0])
+STARTER_XF = [6410607.511015955, 66192.2729890396, 3888.5079896766515,
+              70.35688139118176, 1339.9566298549203, 68.11669249085169, 25957.172393656983]
+
+
+def test_defaults_reproduce_the_starter_trajectory():
+    f = spherical(Vehicle(), lambda t, x: np.array([1e5, 2e5, 0.0]))
+    _, xs = propagate(f, STARTER_X0, 0.0, 50.0, 0.1)
+    assert xs[-1] == pytest.approx(STARTER_XF, rel=1e-9)
+
+
+def test_j2_nodal_regression_over_one_day():
+    """RAAN drift of a 400 km, 51.6 deg orbit against dOmega/dt = -1.5 n J2 (R/p)^2 cos(i)."""
+    r, inc = R_EARTH + 400e3, math.radians(51.6)
+    v = math.sqrt(MU_EARTH / r)
+    x0 = np.array([r, 0, 0, 0, v * math.cos(inc), v * math.sin(inc), 1000.0])
+    f = spherical(Vehicle(), lambda t, x: np.zeros(3), j2=True)
+    _, xs = propagate(f, x0, 0.0, 86_400.0, dt=20.0)
+    h = np.cross(xs[:, :3], xs[:, 3:6])                       # orbit normal
+    raan = np.unwrap(np.arctan2(h[:, 0], -h[:, 1]))
+    n = math.sqrt(MU_EARTH / r**3)                            # mean motion
+    expected = -1.5 * n * J2_EARTH * (R_EARTH / r) ** 2 * math.cos(inc) * 86_400.0
+    assert raan[-1] - raan[0] == pytest.approx(expected, rel=0.02)
+
+
+def test_rotation_changes_drag_only_inside_the_atmosphere():
+    control = lambda t, x: np.zeros(3)                        # noqa: E731
+    still = spherical(Vehicle(), control)
+    turning = spherical(Vehicle(), control, omega=OMEGA_EARTH)
+    low = np.array([R_EARTH + 10e3, 0, 0, 0, 300.0, 0, 30_000.0])
+    high = np.array([R_EARTH + 100e3, 0, 0, 0, 300.0, 0, 30_000.0])
+    assert not np.allclose(still(0.0, low), turning(0.0, low))
+    assert np.array_equal(still(0.0, high), turning(0.0, high))

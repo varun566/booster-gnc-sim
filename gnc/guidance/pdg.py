@@ -15,7 +15,7 @@ import math
 import cvxpy as cp
 import numpy as np
 
-from ..constants import G0
+from ..constants import G0, P0_SEA_LEVEL
 
 
 class PDGSolver:
@@ -24,7 +24,11 @@ class PDGSolver:
                  solver=cp.CLARABEL):
         self.veh = vehicle
         self.N = N = n_nodes
-        self.alpha = 1.0 / (vehicle.isp * G0)
+        # Mass flow per newton of (thrust + ambient-pressure loss). The loss term is zero for a
+        # constant-Isp vehicle. Sea-level pressure is used, which slightly overstates flow aloft.
+        isp_vac = vehicle.isp if vehicle.isp_vac is None else vehicle.isp_vac
+        self.alpha = 1.0 / (isp_vac * G0)
+        self.p_loss = P0_SEA_LEVEL * vehicle.exit_area    # N, nozzle back-pressure loss
         self.solver = solver
         self.target = np.asarray(target, float)
         self.v_final = np.asarray(v_final, float)
@@ -44,6 +48,7 @@ class PDGSolver:
         self.p_dt = cp.Parameter(nonneg=True)
         self.p_dt2 = cp.Parameter(nonneg=True)    # dt^2 / 2
         self.p_adt = cp.Parameter(nonneg=True)    # alpha * dt
+        self.p_dz = cp.Parameter(N, nonneg=True)  # ln(mass) drop per step from the back-pressure loss
         # Taylor-expansion coefficients for the thrust bounds at each node.
         self.p_a = cp.Parameter(N)                # lower bound constant term
         self.p_b = cp.Parameter(N)                # lower bound linear term
@@ -62,7 +67,7 @@ class PDGSolver:
             cons += [
                 v[k + 1] == v[k] + self.p_dt * u[k] + self.p_dt * g,
                 r[k + 1] == r[k] + self.p_dt * v[k] + self.p_dt2 * u[k] + self.p_dt2 * g,
-                z[k + 1] == z[k] - self.p_adt * s[k],
+                z[k + 1] == z[k] - self.p_adt * s[k] - self.p_dz[k],
                 cp.norm(u[k]) <= s[k],
                 u[k, 2] >= cos_tilt * s[k],                          # tilt limit
                 s[k] >= self.p_a[k] - self.p_b[k] * z[k] + self.p_c[k] * cp.square(z[k]),
@@ -85,11 +90,12 @@ class PDGSolver:
         self.p_dt2.value = 0.5 * dt * dt
         self.p_adt.value = self.alpha * dt
         t = np.arange(N + 1) * dt
-        m_lo = np.maximum(m0 - self.alpha * veh.thrust_max * t, veh.m_dry)   # max burn
-        m_hi = m0 - self.alpha * veh.thrust_min * t                           # min burn
+        m_lo = np.maximum(m0 - self.alpha * (veh.thrust_max + self.p_loss) * t, veh.m_dry)   # max burn
+        m_hi = m0 - self.alpha * (veh.thrust_min + self.p_loss) * t                        # min burn
         zlo, zhi = np.log(m_lo), np.log(m_hi)
         self.p_zlo.value, self.p_zhi.value = zlo, zhi
         z0k = zlo[:-1]                                  # expansion point per interval
+        self.p_dz.value = self.alpha * dt * self.p_loss * np.exp(-z0k)   # 1/m taken on the zlo profile
         mu1 = veh.thrust_min * np.exp(-z0k)
         mu2 = veh.thrust_max * np.exp(-z0k)
         # s >= mu1 * (1 - (z - z0) + (z - z0)^2 / 2), expanded so each term is DPP.
