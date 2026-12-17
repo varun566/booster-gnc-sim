@@ -1,0 +1,12 @@
+{
+  "orbits": 10,
+  "altitude_m": 400000.0,
+  "dt_s": 1.0,
+  "max_relative_energy_drift": 2.930988785010413e-14,
+  "closure_error_m": 2.2479815973268496e-05,
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "python": "3.12.16"
+  }
+}

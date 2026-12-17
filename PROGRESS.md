@@ -46,3 +46,16 @@
 - Results: 243 tests pass on local Python 3.12 and 3.11 (226 fast, 17 slow), in about 21 s.
 - Decision: the plan says "about 120" tests, but the groups it lists (87 altitudes, 50 PDG starts and others) add up to more. The count is the real pytest count. Most of it is parametrized cases, not separate test functions.
 - Next: Phase 6, benchmarks.
+
+## Phase 6: benchmarks and results
+- Done: JSON output with CPU details for every benchmark, `make_readme_tables.py`, `record_tests.py`.
+- Results: the final numbers come from one `make all` in a fresh clone with a fresh environment.
+- Finding: 91 of the 200 timed solves are infeasible, because the script fixes the flight time at the nominal optimum. Feasible-only latency is now reported separately.
+- Finding: all 500 dispersed cases land within 1 m, but 2 touch down faster than 2 m/s and 1 of those runs out of propellant.
+
+## Phase 7: documentation and polish
+- Done: four plots, PDG derivation, validation, README with generated tables.
+- Results: 243 tests pass and ruff is clean. Line coverage of `gnc/` is 98%, measured with a temporary coverage install. The plan sets no minimum.
+- Open: guidance sometimes swings to the 25 degree tilt limit. The cause is not isolated (see README).
+- Open: CI has not run, and the repo is not public. See `HUMAN_STEPS.md`.
+- Next: the human steps.

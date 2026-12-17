@@ -1,0 +1,106 @@
+{
+  "events": [
+    {
+      "event": "liftoff",
+      "t_s": 0.0,
+      "altitude_m": -9.313225746154785e-10,
+      "air_speed_mps": 0.0,
+      "mass_kg": 500000.0
+    },
+    {
+      "event": "ascent max-Q",
+      "t_s": 58.40000000000056,
+      "altitude_m": 10931.045690385625,
+      "air_speed_mps": 461.88867499305934,
+      "mass_kg": 346867.7595596644
+    },
+    {
+      "event": "MECO",
+      "t_s": 112.5040687561014,
+      "altitude_m": 53970.469444143586,
+      "air_speed_mps": 1589.261072004955,
+      "mass_kg": 204999.9981630875
+    },
+    {
+      "event": "stage separation",
+      "t_s": 112.5040687561014,
+      "altitude_m": 53970.469444143586,
+      "air_speed_mps": 1589.261072004955,
+      "mass_kg": 90000.0
+    },
+    {
+      "event": "boostback start",
+      "t_s": 117.50406875610112,
+      "altitude_m": 60123.36443577148,
+      "air_speed_mps": 1551.2763451249177,
+      "mass_kg": 90000.0
+    },
+    {
+      "event": "boostback cutoff",
+      "t_s": 145.2384437561011,
+      "altitude_m": 89972.61466703657,
+      "air_speed_mps": 959.5686798452275,
+      "mass_kg": 61806.02526078709
+    },
+    {
+      "event": "apogee",
+      "t_s": 245.43469619750167,
+      "altitude_m": 137177.48091578577,
+      "air_speed_mps": 173.79243969448248,
+      "mass_kg": 61806.02526078709
+    },
+    {
+      "event": "entry burn start",
+      "t_s": 389.0268791198946,
+      "altitude_m": 39999.99949616939,
+      "air_speed_mps": 1366.6357567557163,
+      "mass_kg": 61806.02526078709
+    },
+    {
+      "event": "entry burn cutoff",
+      "t_s": 402.5949829101809,
+      "altitude_m": 27359.931401330046,
+      "air_speed_mps": 449.99996590486177,
+      "mass_kg": 44017.37687094813
+    },
+    {
+      "event": "landing burn ignition",
+      "t_s": 435.60810165408486,
+      "altitude_m": 9462.593551754951,
+      "air_speed_mps": 533.4718233110605,
+      "mass_kg": 44017.37687094813
+    },
+    {
+      "event": "touchdown",
+      "t_s": 485.108101654087,
+      "altitude_m": -0.014449115842580795,
+      "air_speed_mps": 0.9996980313594108,
+      "mass_kg": 33344.71951632465
+    }
+  ],
+  "ascent_max_q_pa": 39255.96676045199,
+  "entry_max_q_without_burn_pa": 344213.31520007685,
+  "entry_max_q_with_burn_pa": 62847.525052475365,
+  "entry_q_limit_pa": 80000.0,
+  "impact_error_at_separation_m": 324122.3698335503,
+  "impact_error_at_boostback_cutoff_m": 5.552055528414839,
+  "boostback_cutoff_reason": "within tolerance",
+  "ignition_offset_m": 387.24648683851314,
+  "propellant_kg": {
+    "ascent": 295000.0018369125,
+    "boostback": 28193.974739212907,
+    "entry": 17788.648389838963,
+    "landing": 10672.65735462348
+  },
+  "propellant_left_kg": 3344.7195163246506,
+  "landing_miss_m": 0.0005528332740679893,
+  "touchdown_speed_mps": 0.9996980313594102,
+  "guidance_solves": 163,
+  "guidance_failures": 0,
+  "out_of_propellant": false,
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "python": "3.12.16"
+  }
+}

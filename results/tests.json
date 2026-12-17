@@ -1,0 +1,11 @@
+{
+  "passed": 243,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "python": "3.12.16"
+  }
+}

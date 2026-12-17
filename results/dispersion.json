@@ -1,0 +1,19 @@
+{
+  "cases": 500,
+  "seed": 7,
+  "within_1m_pct": 100.0,
+  "miss_p95_m": 0.268378633394205,
+  "miss_max_m": 0.8522638740167168,
+  "touchdown_p95_mps": 1.1656285102680364,
+  "touchdown_max_mps": 2.47780744813493,
+  "touchdown_under_2mps_pct": 99.6,
+  "fuel_p99_kg": 4021.9989760104654,
+  "out_of_propellant_cases": 1,
+  "guidance_cycles_without_plan": 341,
+  "cases_with_a_failed_cycle": 96,
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "python": "3.12.16"
+  }
+}

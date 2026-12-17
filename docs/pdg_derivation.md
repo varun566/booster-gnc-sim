@@ -45,7 +45,7 @@ Intuitively, `G` is paid for in propellant, so the optimizer never carries `G` l
 
 The papers prove this for the continuous problem. This project also checks it numerically: `test_constraints_hold_from_random_starts` confirms, for 50 starts, that the propellant charged through the slack equals the propellant needed for the delivered thrust.
 
-Limit of the claim: if the flight time is fixed much longer than the fuel-optimal time, the vehicle must waste lift. It does this by tilting, which is visible as tilt spikes in `results/plots/landing_burn.png`.
+Limit of the claim: if the flight time is fixed much longer than the fuel-optimal time, the vehicle must waste lift. Tilting is one way to do that, and then the argument in step 4 needs care.
 
 ## 4. Remove the division by mass
 
