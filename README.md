@@ -4,15 +4,17 @@
 
 A 3-DOF, variable-mass simulator of a reusable first-stage booster. One command flies ascent, stage separation, boostback, entry burn and landing burn, from liftoff to touchdown at the launch site. The landing uses fuel-optimal powered descent guidance (PDG), solved as a second-order cone program with lossless convexification.
 
+**[Watch the flight in your browser](https://varun566.github.io/booster-gnc-sim/replay/)**
+
 All vehicle numbers are illustrative and do not describe any real vehicle.
 
 ![Mission profile](results/plots/mission_profile.png)
 
 ## Watch the flight
 
-`docs/replay/index.html` is an interactive replay. Open it in any browser, with no server or install. It plays the full mission with live flight data and shows the landing guidance planning a new path four times a second. A second view flies 100 dispersed landings at once.
+The [interactive replay](https://varun566.github.io/booster-gnc-sim/replay/) plays the full mission with live flight data and shows the landing guidance planning a new path four times a second. A second view flies 100 dispersed landings at once.
 
-The page only plays back samples from the simulator. Rebuild it with `make replay`.
+The page is `docs/replay/index.html`, which also opens straight from disk. It only plays back samples from the simulator. Rebuild it with `make replay`.
 
 ## Run it
 
