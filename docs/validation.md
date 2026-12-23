@@ -1,29 +1,32 @@
 # Validation
 
-Each row is an automated test. Tolerances are the ones in the test code. Current pass counts are in `results/tests.json`.
+Each row compares the code with an analytic result or a published value. `scripts/validate.py` measures the errors and writes this table and `results/validation.json`. The tests in `tests/` enforce the limits.
 
-| Check | Reference | Tolerance | Test |
+<!-- validation:begin -->
+| Check | Reference | Measured error | Test limit |
 |---|---|---|---|
-| Atmosphere at layer bases | USSA76 table | 0.1% | `test_layer_bases_match_ussa76` |
-| Atmosphere at 7 geometric altitudes | USSA76 table | 0.1% | `test_published_geometric_altitude_values` |
-| Atmosphere every 1 km, 0 to 86 km | closed-form layer equations, constants typed in separately | 1e-5 in pressure | `test_every_kilometre_matches_closed_form` |
-| Speed of sound | USSA76 table | 0.01 m/s | `test_speed_of_sound_reference_values` |
-| Energy, 10 circular orbits | two-body energy is constant | 1e-6, measured value in `results/energy.json` | `test_two_body_energy_drift_over_10_orbits` |
-| Energy, 5 orbits, circular and elliptical | `-mu / 2a` | 1e-8 drift | `test_energy_conserved_for_five_orbits` |
-| RK4 order | error ratio of about 16 or more when the step halves | 13 to 40 | `test_rk4_error_is_fourth_order` |
-| Rocket equation, 15 burns | `dv = Isp g0 ln(m0/mf) - g0 t` | 1e-8 | `test_rocket_equation_grid` |
-| J2 nodal regression, 1 day | `-1.5 n J2 (R/p)^2 cos i` | 2% | `test_j2_nodal_regression_over_one_day` |
-| Co-rotation on the pad | zero air-relative speed | 1e-9 m/s | `test_vehicle_at_rest_on_pad_corotates` |
-| Sea-level thrust loss | `p0 A_exit` | 1e-12 | `test_sea_level_thrust_deficit_is_pressure_times_exit_area` |
-| WGS-84 polar radius | 6356752.3142 m | 1 mm | `test_wgs84_polar_radius` |
-| Apogee of a vertical shot | energy conservation | 1e-6 | `test_apogee_event_matches_energy_conservation` |
-| IIP range without drag | `v^2 sin(2 theta) / g` | 1% | `test_iip_matches_flat_earth_range_without_drag` |
-| IIP drift on a rotating Earth | `(4/3) omega v^3 / g^2` west | 2% | `test_iip_of_a_vertical_hop_drifts_west_on_a_rotating_earth` |
-| PDG constraints, 50 random starts | problem statement | 1% on thrust | `test_constraints_hold_from_random_starts` |
-| Lossless slack is tight | propellant for delivered thrust | 0.1% | same test |
-| SCvx with zero drag | equals lossless PDG | 0.1% fuel | `test_scvx_without_drag_equals_lossless_pdg` |
-| Mission mass budget | sum of burns | 0.1 kg | `test_mission_mass_bookkeeping` |
-| Handoffs between phases and frames | continuous position and velocity | 1 m | `test_state_is_continuous_between_phases` |
+| Atmosphere at 5 layer bases | USSA76 table | 4.7e-06 relative | 0.1% |
+| Atmosphere at 7 altitudes | USSA76 table | 6.2e-05 relative | 0.1% |
+| Pressure every 1 km, 0 to 86 km | closed-form layer equations | 7.0e-06 relative | 1e-5 |
+| Speed of sound | USSA76 table | 4.9e-04 m/s | 0.01 m/s |
+| Energy, 10 circular orbits, dt = 1 s | two-body energy is constant | 2.9e-14 relative | 1e-6 |
+| Energy, 5 orbits, 5 shapes, dt = 5 s | two-body energy is constant | 1.7e-11 relative | 1e-8 |
+| RK4 convergence order | 4 or higher | 4.20 (order) | 3.7 to 5.3 |
+| Rocket equation, 15 burns | dv = Isp g0 ln(m0/mf) - g0 t | 9.7e-14 relative | 1e-8 |
+| J2 nodal regression, 1 day | -1.5 n J2 (R/p)^2 cos i | 3.0e-04 relative | 2% |
+| Vehicle at rest on the pad | zero air-relative speed | 0.0e+00 m/s | 1e-9 m/s |
+| Sea-level thrust loss | p0 A_exit | 0.0e+00 relative | 1e-12 |
+| WGS-84 polar radius | 6356752.3142 m | 4.5e-05 m | 1 mm |
+| Apogee of a vertical shot | energy conservation | 2.2e-13 relative | 1e-6 |
+| IIP range without drag, 3 angles | v^2 sin(2 theta) / g | 1.9e-03 relative | 1% |
+| IIP drift on a rotating Earth | (4/3) omega v^3 / g^2, west | 1.1e-02 relative | 2% |
+| PDG thrust bounds, 50 random starts | problem statement | 0.0e+00 relative | 1% |
+| Lossless slack, 50 random starts | propellant for delivered thrust | 1.5e-07 relative | 0.1% |
+| SCvx with zero drag, fuel | lossless PDG | 2.6e-07 relative | 0.1% |
+| Mission mass budget | sum of all burns | 1.8e-03 kg | 0.1 kg |
+<!-- validation:end -->
+
+Two more checks have no analytic reference. `test_state_is_continuous_between_phases` checks every handoff in the mission, including ECI to ENU. `test_nominal_mission_matches_golden_file` guards against unintended changes.
 
 ## What is not validated
 

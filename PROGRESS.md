@@ -74,3 +74,9 @@
 - The margin was chosen on the first 100 cases of seed 7 (2% still allowed a 14 degree step, 5% ran out of propellant) and then checked on 200 cases of seed 101. There, all landed within 1 m and the largest step was 6.6 degrees.
 - Seed 7, 500 cases: 499 within 1 m, no case out of propellant, all touchdowns under 2 m/s. `results/dispersion.json` now records the largest thrust-direction step.
 - Cost: more solves per guidance cycle. Two landing references were recorded again.
+
+## Audit against the build plan
+- Checked every item in the plan against the repo. Two gaps were found and closed:
+  - Section 0.2: type hints were missing on about 30 new public functions.
+  - Phase 7.3: `docs/validation.md` listed limits but not results. `scripts/validate.py` now measures every check and writes the table.
+- The final results come from one `make all` in a fresh clone after these changes.

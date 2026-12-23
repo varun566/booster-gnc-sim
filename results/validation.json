@@ -1,0 +1,142 @@
+{
+  "checks": [
+    {
+      "check": "Atmosphere at 5 layer bases",
+      "reference": "USSA76 table",
+      "measured": 4.748447021585278e-06,
+      "unit": "relative",
+      "test_limit": "0.1%"
+    },
+    {
+      "check": "Atmosphere at 7 altitudes",
+      "reference": "USSA76 table",
+      "measured": 6.180580808590186e-05,
+      "unit": "relative",
+      "test_limit": "0.1%"
+    },
+    {
+      "check": "Pressure every 1 km, 0 to 86 km",
+      "reference": "closed-form layer equations",
+      "measured": 7.036564218854124e-06,
+      "unit": "relative",
+      "test_limit": "1e-5"
+    },
+    {
+      "check": "Speed of sound",
+      "reference": "USSA76 table",
+      "measured": 0.0004935090714752732,
+      "unit": "m/s",
+      "test_limit": "0.01 m/s"
+    },
+    {
+      "check": "Energy, 10 circular orbits, dt = 1 s",
+      "reference": "two-body energy is constant",
+      "measured": 2.930988785010413e-14,
+      "unit": "relative",
+      "test_limit": "1e-6"
+    },
+    {
+      "check": "Energy, 5 orbits, 5 shapes, dt = 5 s",
+      "reference": "two-body energy is constant",
+      "measured": 1.7170487254247746e-11,
+      "unit": "relative",
+      "test_limit": "1e-8"
+    },
+    {
+      "check": "RK4 convergence order",
+      "reference": "4 or higher",
+      "measured": 4.203778690222633,
+      "unit": "order",
+      "test_limit": "3.7 to 5.3"
+    },
+    {
+      "check": "Rocket equation, 15 burns",
+      "reference": "dv = Isp g0 ln(m0/mf) - g0 t",
+      "measured": 9.670042544485113e-14,
+      "unit": "relative",
+      "test_limit": "1e-8"
+    },
+    {
+      "check": "J2 nodal regression, 1 day",
+      "reference": "-1.5 n J2 (R/p)^2 cos i",
+      "measured": 0.0003021192409804474,
+      "unit": "relative",
+      "test_limit": "2%"
+    },
+    {
+      "check": "Vehicle at rest on the pad",
+      "reference": "zero air-relative speed",
+      "measured": 0.0,
+      "unit": "m/s",
+      "test_limit": "1e-9 m/s"
+    },
+    {
+      "check": "Sea-level thrust loss",
+      "reference": "p0 A_exit",
+      "measured": 0.0,
+      "unit": "relative",
+      "test_limit": "1e-12"
+    },
+    {
+      "check": "WGS-84 polar radius",
+      "reference": "6356752.3142 m",
+      "measured": 4.517938941717148e-05,
+      "unit": "m",
+      "test_limit": "1 mm"
+    },
+    {
+      "check": "Apogee of a vertical shot",
+      "reference": "energy conservation",
+      "measured": 2.1727064591914313e-13,
+      "unit": "relative",
+      "test_limit": "1e-6"
+    },
+    {
+      "check": "IIP range without drag, 3 angles",
+      "reference": "v^2 sin(2 theta) / g",
+      "measured": 0.0019359492598149952,
+      "unit": "relative",
+      "test_limit": "1%"
+    },
+    {
+      "check": "IIP drift on a rotating Earth",
+      "reference": "(4/3) omega v^3 / g^2, west",
+      "measured": 0.011105412398178416,
+      "unit": "relative",
+      "test_limit": "2%"
+    },
+    {
+      "check": "PDG thrust bounds, 50 random starts",
+      "reference": "problem statement",
+      "measured": 0.0,
+      "unit": "relative",
+      "test_limit": "1%"
+    },
+    {
+      "check": "Lossless slack, 50 random starts",
+      "reference": "propellant for delivered thrust",
+      "measured": 1.502744642056797e-07,
+      "unit": "relative",
+      "test_limit": "0.1%"
+    },
+    {
+      "check": "SCvx with zero drag, fuel",
+      "reference": "lossless PDG",
+      "measured": 2.579057117868544e-07,
+      "unit": "relative",
+      "test_limit": "0.1%"
+    },
+    {
+      "check": "Mission mass budget",
+      "reference": "sum of all burns",
+      "measured": 0.0018369124736636877,
+      "unit": "kg",
+      "test_limit": "0.1 kg"
+    }
+  ],
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 14,
+    "python": "3.12.16"
+  }
+}

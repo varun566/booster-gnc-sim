@@ -7,6 +7,8 @@ from ..atmosphere import atmosphere, density
 from ..constants import G0, OMEGA_EARTH
 from ..dynamics import air_relative_velocity, spherical
 from ..events import air_speed, altitude, propagate_to_event, vertical_speed
+from ..integrate import Control, Event
+from ..vehicle import Vehicle
 
 
 @dataclass(frozen=True)
@@ -25,7 +27,7 @@ def predicted_q(x: np.ndarray, tau: float, omega: float = OMEGA_EARTH) -> float:
     return 0.5 * density(h) * speed**2
 
 
-def entry_trigger(cfg: EntryConfig, omega: float = OMEGA_EARTH):
+def entry_trigger(cfg: EntryConfig, omega: float = OMEGA_EARTH) -> Event:
     """Event: descending, and either below the start altitude or about to pass the q limit."""
     def event(t, x):
         if vertical_speed(x) >= 0.0:
@@ -36,7 +38,7 @@ def entry_trigger(cfg: EntryConfig, omega: float = OMEGA_EARTH):
     return event
 
 
-def entry_control(vehicle, omega: float = OMEGA_EARTH):
+def entry_control(vehicle: Vehicle, omega: float = OMEGA_EARTH) -> Control:
     """Full throttle against the air-relative velocity."""
     def control(t, x):
         v_rel = air_relative_velocity(x[:3], x[3:6], omega)
@@ -44,13 +46,13 @@ def entry_control(vehicle, omega: float = OMEGA_EARTH):
     return control
 
 
-def entry_cutoff(cfg: EntryConfig, m_floor: float, omega: float = OMEGA_EARTH):
+def entry_cutoff(cfg: EntryConfig, m_floor: float, omega: float = OMEGA_EARTH) -> Event:
     """Event: target speed reached, or only the landing propellant is left."""
     return lambda t, x: min(air_speed(x, omega) - cfg.cutoff_speed, x[6] - m_floor)
 
 
-def fly_entry_burn(vehicle, cfg: EntryConfig, t: float, x: np.ndarray, m_floor: float,
-                   dt: float, omega: float = OMEGA_EARTH):
+def fly_entry_burn(vehicle: Vehicle, cfg: EntryConfig, t: float, x: np.ndarray, m_floor: float,
+                   dt: float, omega: float = OMEGA_EARTH) -> tuple[np.ndarray, np.ndarray]:
     """Returns (times, states). The caller has already coasted to the trigger."""
     f = spherical(vehicle, entry_control(vehicle, omega), omega)
     ts, xs, hit = propagate_to_event(f, t, x, entry_cutoff(cfg, m_floor, omega), dt, t + 200.0)

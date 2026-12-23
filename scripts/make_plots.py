@@ -26,7 +26,7 @@ plt.rcParams.update({
 POWERED = {"ascent", "boostback", "entry burn", "landing burn"}
 
 
-def save(fig, name: str) -> None:
+def save(fig: plt.Figure, name: str) -> None:
     out = os.path.join(RESULTS, "plots")
     os.makedirs(out, exist_ok=True)
     fig.tight_layout()
@@ -34,7 +34,7 @@ def save(fig, name: str) -> None:
     plt.close(fig)
 
 
-def mission_profile(traj, mission) -> None:
+def mission_profile(traj: dict, mission: dict) -> None:
     t, x, phase = traj["t"], traj["x"], traj["phase"]
     ecef = np.array([rot_eci_to_ecef(ti) @ s[:3] for ti, s in zip(t, x, strict=True)])
     r0 = ecef[0]
@@ -68,7 +68,7 @@ def mission_profile(traj, mission) -> None:
     save(fig, "mission_profile.png")
 
 
-def landing_burn(traj) -> None:
+def landing_burn(traj: dict) -> None:
     h = traj["landing"]
     thrust = np.linalg.norm(h[:, 8:11], axis=1)
     tilt = np.degrees(np.arccos(np.clip(h[:, 10] / np.maximum(thrust, 1.0), -1.0, 1.0)))
@@ -84,7 +84,7 @@ def landing_burn(traj) -> None:
     save(fig, "landing_burn.png")
 
 
-def touchdown_scatter(summary) -> None:
+def touchdown_scatter(summary: dict) -> None:
     with open(os.path.join(RESULTS, "dispersion.csv")) as fh:
         xy = np.array([[float(r["x_m"]), float(r["y_m"])] for r in csv.DictReader(fh)])
     fig, ax = plt.subplots(figsize=(6, 6))
@@ -98,7 +98,7 @@ def touchdown_scatter(summary) -> None:
     save(fig, "touchdown_scatter.png")
 
 
-def solve_times(solve) -> None:
+def solve_times(solve: dict) -> None:
     ms = np.array(solve["times_ms"])
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.hist(ms, bins=30, color=BLUE, edgecolor="white", linewidth=1.5)

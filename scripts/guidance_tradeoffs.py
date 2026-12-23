@@ -36,7 +36,7 @@ RATES_HZ = [1.0, 2.0, 4.0, 10.0]
 GATES_M = [2.5, 5.0, 10.0, 20.0]
 
 
-def drag_case(args):
+def drag_case(args: tuple[str, str, float]) -> dict:
     start, planner, level = args
     veh, r0, v0, m0, (t_lo, t_hi) = STARTS[start]
     solver = PDGSolver(veh) if planner == "PDG" else SCvxSolver(veh, cd_scale=level)
@@ -76,7 +76,7 @@ def time_planners(n: int = 30) -> dict:
     return out
 
 
-def sweep_flights(args):
+def sweep_flights(args: tuple[float, float, int, int]) -> list[dict]:
     """Fly a slice of the dispersed cases. Seeds are per case, so slicing does not change results."""
     rate, gate, first, last = args
     solver = PDGSolver(Vehicle(), target=(0.0, 0.0, gate))

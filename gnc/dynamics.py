@@ -15,9 +15,11 @@ import numpy as np
 
 from .atmosphere import GAMMA_AIR, R_AIR, atmosphere
 from .constants import G0, J2_EARTH, MU_EARTH, R_EARTH
+from .integrate import Control, Dynamics
+from .vehicle import Vehicle
 
 
-def drag_force(vehicle, v_rel: np.ndarray, temperature: float, rho: float) -> np.ndarray:
+def drag_force(vehicle: Vehicle, v_rel: np.ndarray, temperature: float, rho: float) -> np.ndarray:
     """Drag in N, opposite to the air-relative velocity."""
     if rho <= 0.0:
         return np.zeros(3)
@@ -40,7 +42,7 @@ def air_relative_velocity(r: np.ndarray, v: np.ndarray, omega: float) -> np.ndar
     return np.array([v[0] + omega * r[1], v[1] - omega * r[0], v[2]])
 
 
-def spherical(vehicle, control, omega: float = 0.0, j2: bool = False):
+def spherical(vehicle: Vehicle, control: Control, omega: float = 0.0, j2: bool = False) -> Dynamics:
     """Inertial-frame dynamics. control(t, x) -> thrust vector in N (inertial frame)."""
     def f(t, x):
         r, v, m = x[:3], x[3:6], x[6]

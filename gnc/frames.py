@@ -12,20 +12,23 @@ import numpy as np
 from .constants import OMEGA_EARTH, R_EARTH
 
 
+Vectors = tuple[np.ndarray, np.ndarray]     # (position m, velocity m/s)
+
+
 def rot_eci_to_ecef(t: float, omega: float = OMEGA_EARTH) -> np.ndarray:
     """Rotation about z by the angle the Earth has turned, theta = omega * t."""
     c, s = math.cos(omega * t), math.sin(omega * t)
     return np.array([[c, s, 0.0], [-s, c, 0.0], [0.0, 0.0, 1.0]])
 
 
-def eci_to_ecef(r: np.ndarray, v: np.ndarray, t: float, omega: float = OMEGA_EARTH):
+def eci_to_ecef(r: np.ndarray, v: np.ndarray, t: float, omega: float = OMEGA_EARTH) -> Vectors:
     """Position and Earth-relative velocity in ECEF."""
     R = rot_eci_to_ecef(t, omega)
     w = np.array([0.0, 0.0, omega])
     return R @ r, R @ (v - np.cross(w, r))       # transport theorem: v_rel = v - omega x r
 
 
-def ecef_to_eci(r: np.ndarray, v: np.ndarray, t: float, omega: float = OMEGA_EARTH):
+def ecef_to_eci(r: np.ndarray, v: np.ndarray, t: float, omega: float = OMEGA_EARTH) -> Vectors:
     """Inverse of eci_to_ecef."""
     R = rot_eci_to_ecef(t, omega).T
     r_eci = R @ r
@@ -63,7 +66,7 @@ def rot_ecef_to_enu(lat: float, lon: float) -> np.ndarray:
 
 
 def eci_to_enu(r: np.ndarray, v: np.ndarray, t: float, lat: float, lon: float,
-               omega: float = OMEGA_EARTH, flattening: float = 0.0):
+               omega: float = OMEGA_EARTH, flattening: float = 0.0) -> Vectors:
     """Position and ground-relative velocity in the ENU frame fixed to a site at zero altitude."""
     r_ecef, v_ecef = eci_to_ecef(r, v, t, omega)
     R = rot_ecef_to_enu(lat, lon)
@@ -71,13 +74,13 @@ def eci_to_enu(r: np.ndarray, v: np.ndarray, t: float, lat: float, lon: float,
 
 
 def enu_to_eci(r: np.ndarray, v: np.ndarray, t: float, lat: float, lon: float,
-               omega: float = OMEGA_EARTH, flattening: float = 0.0):
+               omega: float = OMEGA_EARTH, flattening: float = 0.0) -> Vectors:
     """Inverse of eci_to_enu."""
     R = rot_ecef_to_enu(lat, lon).T
     return ecef_to_eci(geodetic_to_ecef(lat, lon, 0.0, flattening) + R @ r, R @ v, t, omega)
 
 
-def launch_site_state(lat: float, lon: float, t: float = 0.0, omega: float = OMEGA_EARTH):
+def launch_site_state(lat: float, lon: float, t: float = 0.0, omega: float = OMEGA_EARTH) -> Vectors:
     """ECI position and velocity of a vehicle at rest on the pad.
 
     Its velocity is omega x r, the eastward speed of the rotating Earth.

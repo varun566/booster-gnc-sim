@@ -7,6 +7,8 @@ import numpy as np
 from ..atmosphere import atmosphere
 from ..constants import OMEGA_EARTH, R_EARTH
 from ..dynamics import air_relative_velocity
+from ..integrate import Control
+from ..vehicle import Vehicle
 
 
 @dataclass(frozen=True)
@@ -17,7 +19,7 @@ class AscentProgram:
     azimuth_deg: float = 90.0       # deg clockwise from north (90 = due east)
 
 
-def ascent_control(vehicle, program: AscentProgram, omega: float = OMEGA_EARTH):
+def ascent_control(vehicle: Vehicle, program: AscentProgram, omega: float = OMEGA_EARTH) -> Control:
     """Return control(t, x) -> thrust in N, inertial frame."""
     az, kick = math.radians(program.azimuth_deg), math.radians(program.kick_angle_deg)
 

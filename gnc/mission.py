@@ -4,6 +4,7 @@ Phases: ascent, stage separation, boostback, coast, entry burn, unpowered descen
 One MissionConfig sets the whole flight. Each phase starts from the exact end state of the last.
 """
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -68,12 +69,12 @@ class _Log:
     def __init__(self):
         self.t, self.x, self.phase, self.events = [], [], [], []
 
-    def add(self, phase: str, ts, xs):
+    def add(self, phase: str, ts: Sequence[float], xs: Sequence[np.ndarray]) -> None:
         self.t.extend(ts)
         self.x.extend(xs)
         self.phase.extend([phase] * len(ts))
 
-    def event(self, name: str, t: float, x: np.ndarray):
+    def event(self, name: str, t: float, x: np.ndarray) -> None:
         self.events.append({"event": name, "t_s": float(t), "altitude_m": altitude(x),
                             "air_speed_mps": air_speed(x), "mass_kg": float(x[6])})
 

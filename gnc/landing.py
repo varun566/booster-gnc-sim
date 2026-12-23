@@ -9,10 +9,12 @@ import numpy as np
 
 from .constants import G0
 from .dynamics import flat
+from .guidance.pdg import PDGSolver
 from .integrate import rk4_step
 
 
-def fly_open_loop(solver, plan, r0, v0, m0, sim_dt=0.02, **dispersions):
+def fly_open_loop(solver: PDGSolver, plan: dict, r0: np.ndarray, v0: np.ndarray, m0: float,
+                  sim_dt: float = 0.02, **dispersions) -> np.ndarray:
     """Fly a plan with no feedback and return the state at its final time.
 
     This isolates what the planning model left out. `dispersions` go to dynamics.flat.
@@ -29,7 +31,8 @@ def fly_open_loop(solver, plan, r0, v0, m0, sim_dt=0.02, **dispersions):
     return x
 
 
-def replan(solver, x, tgo, margin=0.0):
+def replan(solver: PDGSolver, x: np.ndarray, tgo: float,
+           margin: float = 0.0) -> tuple[dict | None, float, int]:
     """One guidance cycle. Returns (plan or None, new time-to-go, number of solves).
 
     Arriving too early is what breaks guidance. When the vehicle falls behind its plan, a fixed

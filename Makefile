@@ -20,6 +20,7 @@ bench:
 	$(PY) scripts/benchmark_pdg.py dispersion --cases 500 --seed 7
 	$(PY) scripts/benchmark_dynamics.py
 	$(PY) scripts/guidance_tradeoffs.py
+	$(PY) scripts/validate.py
 	$(PY) scripts/record_tests.py
 
 tables:

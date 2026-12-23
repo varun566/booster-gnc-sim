@@ -4,6 +4,8 @@ import numpy as np
 
 from .constants import G0, P0_SEA_LEVEL
 
+CdTable = tuple[tuple[float, ...], tuple[float, ...]]     # (Mach values, Cd values)
+
 # ILLUSTRATIVE drag curve for a blunt cylinder: (Mach, Cd). It has the usual transonic
 # peak near Mach 1.1. It was made up for this project and describes no real vehicle.
 ILLUSTRATIVE_CD_TABLE = (
@@ -29,7 +31,7 @@ class Vehicle:
     isp_vac: float | None = None         # s, vacuum Isp (None: constant Isp model)
     exit_area: float = 0.0               # m^2, total nozzle exit area of the running engines
     mdot_max: float | None = None        # kg/s, full-throttle mass flow (None: from thrust_max)
-    cd_table: tuple[tuple[float, ...], tuple[float, ...]] | None = None   # (Mach, Cd)
+    cd_table: CdTable | None = None   # (Mach, Cd)
 
     def mass_flow(self, thrust: float, pressure: float = 0.0) -> float:
         """Propellant flow in kg/s needed to deliver `thrust` (N) at ambient `pressure` (Pa)."""
@@ -61,7 +63,7 @@ ILLUSTRATIVE_CD_ENTRY_TABLE = (
 )
 
 
-def engine_cluster(n_engines: int, m_dry: float, cd_table, thrust_sl: float = 1.2e6,
+def engine_cluster(n_engines: int, m_dry: float, cd_table: CdTable, thrust_sl: float = 1.2e6,
                    isp_sl: float = 280.0, isp_vac: float = 310.0, min_throttle: float = 0.25,
                    area: float = 10.5) -> Vehicle:
     """Vehicle with `n_engines` identical illustrative engines running."""

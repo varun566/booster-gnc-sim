@@ -4,6 +4,7 @@ After separation the impact point lies far downrange of the landing zone. Thrust
 horizontally from the impact point toward the landing zone. At first that is against the
 horizontal velocity, and it also removes cross-range error caused by Earth rotation.
 """
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,6 +14,7 @@ from ..dynamics import spherical
 from ..events import surface_distance
 from ..frames import rot_eci_to_ecef
 from ..integrate import rk4_step
+from ..vehicle import Vehicle
 
 
 @dataclass(frozen=True)
@@ -33,7 +35,8 @@ def horizontal_direction(t: float, x: np.ndarray, from_ecef: np.ndarray, to_ecef
     return d / np.linalg.norm(d)
 
 
-def fly_boostback(vehicle, predict, target_ecef: np.ndarray, t: float, x: np.ndarray, m_floor: float,
+def fly_boostback(vehicle: Vehicle, predict: Callable[[float, np.ndarray], np.ndarray],
+                  target_ecef: np.ndarray, t: float, x: np.ndarray, m_floor: float,
                   cfg: BoostbackConfig | None = None, omega: float = OMEGA_EARTH) -> dict:
     """Burn until the impact error is within tolerance or stops shrinking.
 

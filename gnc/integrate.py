@@ -1,4 +1,10 @@
+from collections.abc import Callable
+
 import numpy as np
+
+Dynamics = Callable[[float, np.ndarray], np.ndarray]     # f(t, x) -> dx/dt
+Control = Callable[[float, np.ndarray], np.ndarray]      # control(t, x) -> thrust vector, N
+Event = Callable[[float, np.ndarray], float]             # g(t, x), positive before the event
 
 
 def rk4_step(f, t, x, dt):

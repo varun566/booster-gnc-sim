@@ -12,10 +12,12 @@ from .atmosphere import density
 from .constants import OMEGA_EARTH, R_EARTH
 from .dynamics import air_relative_velocity, spherical
 from .frames import rot_eci_to_ecef
-from .integrate import rk4_step
+from .integrate import Dynamics, Event, rk4_step
+from .vehicle import Vehicle
 
 
-def propagate_to_event(f, t: float, x: np.ndarray, event, dt: float, t_max: float):
+def propagate_to_event(f: Dynamics, t: float, x: np.ndarray, event: Event, dt: float,
+                       t_max: float) -> tuple[np.ndarray, np.ndarray, bool]:
     """RK4 until `event(t, x) <= 0` or time `t_max`. Returns (times, states, event_was_reached)."""
     ts, xs = [t], [np.asarray(x, float)]
     if event(t, xs[0]) <= 0.0:
@@ -60,21 +62,21 @@ def dynamic_pressure(x: np.ndarray, omega: float = OMEGA_EARTH) -> float:
     return 0.5 * density(altitude(x)) * air_speed(x, omega) ** 2
 
 
-def meco_event(burnout_mass: float):
+def meco_event(burnout_mass: float) -> Event:
     """Main engine cutoff when the stack mass reaches the propellant target."""
     return lambda t, x: x[6] - burnout_mass
 
 
-def apogee_event(t, x):
+def apogee_event(t: float, x: np.ndarray) -> float:
     return vertical_speed(x)                      # positive while climbing
 
 
-def altitude_event(h: float):
+def altitude_event(h: float) -> Event:
     """Descending through altitude h."""
     return lambda t, x: altitude(x) - h
 
 
-def ground_event(t, x):
+def ground_event(t: float, x: np.ndarray) -> float:
     return altitude(x)
 
 
@@ -91,7 +93,7 @@ class ImpactPoint:
     r_ecef: np.ndarray        # m, impact position in the Earth-fixed frame
 
 
-def predict_impact(vehicle, t: float, x: np.ndarray, omega: float = OMEGA_EARTH,
+def predict_impact(vehicle: Vehicle, t: float, x: np.ndarray, omega: float = OMEGA_EARTH,
                    dt: float = 1.0, t_max: float = 2000.0) -> ImpactPoint:
     """IIP: where the vehicle lands if every engine stops now. Includes drag and Earth rotation."""
     f = spherical(vehicle, lambda _t, _x: np.zeros(3), omega)

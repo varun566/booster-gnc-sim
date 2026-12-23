@@ -76,7 +76,7 @@ class SCvxSolver(PDGSolver):
         a = np.array([self.drag_accel(np.concatenate([[r[k, 2]], v[k], [z[k]]])) for k in range(self.N + 1)])
         return v[1:] - v[:-1] - dt * (u + g + 0.5 * (a[:-1] + a[1:]))
 
-    def solve(self, r0, v0, m0, tgo):
+    def solve(self, r0: np.ndarray, v0: np.ndarray, m0: float, tgo: float) -> dict:
         first = super().solve(r0, v0, m0, tgo)                      # also sets every shared parameter
         dt = tgo / self.N
         if first["ok"]:
