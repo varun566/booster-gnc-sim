@@ -8,6 +8,12 @@ All vehicle numbers are illustrative and do not describe any real vehicle.
 
 ![Mission profile](results/plots/mission_profile.png)
 
+## Watch the flight
+
+`docs/replay/index.html` is an interactive replay. Open it in any browser, with no server or install. It plays the full mission with live flight data and shows the landing guidance planning a new path four times a second. A second view flies 100 dispersed landings at once.
+
+The page only plays back samples from the simulator. Rebuild it with `make replay`.
+
 ## Run it
 
 ```bash
@@ -30,7 +36,7 @@ Measured on Apple M4 Pro, 14 cores, Python 3.12.16. This section is generated fr
 | Propellant and guidance, same cases | fuel p99 3979 kg, 0 out of propellant, 96 cases had at least one guidance cycle with no new plan |
 | Largest thrust-direction step, same cases | p95 3.1 deg, max 3.4 deg |
 | Two-body energy drift, 10 orbits, dt = 1 s | 2.9e-14 relative |
-| Test suite | 245 passed, 0 failed |
+| Test suite | 247 passed, 0 failed |
 
 ### Nominal mission
 

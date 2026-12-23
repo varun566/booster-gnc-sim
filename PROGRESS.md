@@ -79,4 +79,9 @@
 - Checked every item in the plan against the repo. Two gaps were found and closed:
   - Section 0.2: type hints were missing on about 30 new public functions.
   - Phase 7.3: `docs/validation.md` listed limits but not results. `scripts/validate.py` now measures every check and writes the table.
-- The final results come from one `make all` in a fresh clone after these changes.
+- `make all` in a fresh clone, starting with an empty `results/`, reproduced every committed result exactly except the solve timings.
+
+## Added after the plan: flight replay
+- `docs/replay/index.html` is not in the build plan. It plays back simulator output and adds no dependency.
+- The trajectory log stores states only, so the page's thrust is computed from propellant flow and acceleration. During the landing burn its direction is within 1 degree of the logged command.
+- `tests/test_replay.py` fails if the page no longer matches `results/`.

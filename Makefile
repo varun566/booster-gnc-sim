@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup test test-fast lint bench plots mission tables all
+.PHONY: setup test test-fast lint bench plots mission tables replay all
 
 setup:
 	python3 -m venv .venv
@@ -32,5 +32,8 @@ mission:
 plots:
 	$(PY) scripts/make_plots.py
 
-# Regenerate everything in results/ and the README tables.
-all: mission bench plots tables
+replay:
+	$(PY) scripts/make_replay.py
+
+# Regenerate everything in results/, the README tables and the replay page.
+all: mission bench plots tables replay
