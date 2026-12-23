@@ -58,7 +58,9 @@ z' = m'/m = -alpha s       linear
 u_z >= cos(tilt_max) s     linear
 ```
 
-Minimizing propellant is the same as maximizing `z(tf)`.
+Minimizing propellant is the same as maximizing `z(tf)`. The code uses `z = ln(m / m_dry)`, which differs only by a constant and keeps `z` near zero.
+
+The solver variables are also scaled to order one (position in km, velocity in 100 m/s, acceleration in 10 m/s^2). Without scaling, Clarabel stopped early with a loose answer on many solves, and the slack gap in Section 3 reached 0.3%. With scaling it is below 1e-6.
 
 ## 5. The thrust bounds need a Taylor expansion
 

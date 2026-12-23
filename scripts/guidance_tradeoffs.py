@@ -76,19 +76,24 @@ def time_planners(n: int = 30) -> dict:
     return out
 
 
-def sweep_case(args):
-    rate, gate, cases = args
+def sweep_flights(args):
+    """Fly a slice of the dispersed cases. Seeds are per case, so slicing does not change results."""
+    rate, gate, first, last = args
     solver = PDGSolver(Vehicle(), target=(0.0, 0.0, gate))
     tf = solver.best_time_of_flight(R0, V0, M0)
     runs = []
-    for i in range(cases):
+    for i in range(first, last):
         c = sample_case(7, i)
         runs.append(fly_landing(solver, c["r0"], c["v0"], c["m0"], tf, wind=c["wind"], guidance_dt=1.0 / rate,
                                 thrust_scale=c["thrust_scale"], isp_scale=c["isp_scale"],
                                 cd_scale=c["cd_scale"]))
+    return runs
+
+
+def summarize(rate: float, gate: float, runs: list[dict]) -> dict:
     miss = np.array([r["miss"] for r in runs])
     speed = np.array([r["touchdown_speed"] for r in runs])
-    return {"rate_hz": rate, "gate_m": gate, "cases": cases,
+    return {"rate_hz": rate, "gate_m": gate, "cases": len(runs),
             "within_1m_pct": float(100 * np.mean(miss < 1.0)),
             "miss_p95_m": float(np.percentile(miss, 95)),
             "touchdown_p95_mps": float(np.percentile(speed, 95)),
@@ -104,8 +109,13 @@ def main() -> None:
     a = ap.parse_args()
     with ProcessPoolExecutor(a.workers) as ex:
         jobs = [(s, p, d) for s in STARTS for d in DRAG_LEVELS for p in ("PDG", "SCvx")]
-        drag = list(ex.map(drag_case, jobs))
-        sweep = list(ex.map(sweep_case, [(r, g, a.cases) for r in RATES_HZ for g in GATES_M]))
+        # Everything is queued at once, in small slices, so no worker sits idle behind a long job.
+        drag_jobs = [ex.submit(drag_case, j) for j in jobs]
+        sweep_jobs = {(r, g): [ex.submit(sweep_flights, (r, g, i, min(i + 10, a.cases)))
+                               for i in range(0, a.cases, 10)] for r in reversed(RATES_HZ) for g in GATES_M}
+        drag = [j.result() for j in drag_jobs]
+        sweep = [summarize(r, g, [run for j in sweep_jobs[r, g] for run in j.result()])
+                 for r in RATES_HZ for g in GATES_M]
     plan_ms = time_planners()
     write_json("guidance_tradeoffs.json",
                {"drag_study": drag, "plan_time_median_ms": plan_ms, "sweep": sweep})

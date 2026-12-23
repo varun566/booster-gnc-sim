@@ -35,11 +35,13 @@ class PDGSolver:
         g = np.array([0.0, 0.0, -G0])
 
         # Decision variables (node k = 0..N). Control is zero-order hold on each interval.
-        self.r = cp.Variable((N + 1, 3))
-        self.v = cp.Variable((N + 1, 3))
-        self.z = cp.Variable(N + 1)          # ln(mass)
-        self.u = cp.Variable((N, 3))         # thrust acceleration T/m
-        self.s = cp.Variable(N)              # slack, s >= ||u||
+        # Each is a unit scale times a solver variable of order one. Without this the solver mixes
+        # numbers from 1e-1 to 1e3 and stops early with a loose answer on many cases.
+        self.r = 1000.0 * cp.Variable((N + 1, 3))   # position, m
+        self.v = 100.0 * cp.Variable((N + 1, 3))    # velocity, m/s
+        self.z = 0.1 * cp.Variable(N + 1)           # ln(mass / dry mass)
+        self.u = 10.0 * cp.Variable((N, 3))         # thrust acceleration T/m, m/s^2
+        self.s = 10.0 * cp.Variable(N)              # slack, s >= ||u||, m/s^2
 
         # Parameters updated every solve.
         self.p_r0 = cp.Parameter(3)
@@ -80,7 +82,7 @@ class PDGSolver:
         for k in range(N + 1):
             cons += [z[k] >= self.p_zlo[k], z[k] <= self.p_zhi[k],
                      cp.norm(r[k, :2] - self.target[:2]) * tan_gs <= r[k, 2] - self.target[2]]
-        cons += [z[N] >= math.log(vehicle.m_dry)]            # cannot burn below dry mass
+        cons += [z[N] >= 0.0]            # cannot burn below dry mass
         self.path_constraints = cons
         self.prob = cp.Problem(cp.Maximize(z[N]), dynamics + cons)   # max final mass = min fuel
         assert self.prob.is_dcp(dpp=True)
@@ -90,19 +92,19 @@ class PDGSolver:
         dt = tgo / N
         self.p_r0.value = np.asarray(r0, float)
         self.p_v0.value = np.asarray(v0, float)
-        self.p_z0.value = math.log(m0)
+        self.p_z0.value = math.log(m0 / veh.m_dry)
         self.p_dt.value = dt
         self.p_dt2.value = 0.5 * dt * dt
         self.p_adt.value = self.alpha * dt
         t = np.arange(N + 1) * dt
         m_lo = np.maximum(m0 - self.alpha * (veh.thrust_max + self.p_loss) * t, veh.m_dry)   # max burn
         m_hi = m0 - self.alpha * (veh.thrust_min + self.p_loss) * t                        # min burn
-        zlo, zhi = np.log(m_lo), np.log(m_hi)
+        zlo, zhi = np.log(m_lo / veh.m_dry), np.log(m_hi / veh.m_dry)
         self.p_zlo.value, self.p_zhi.value = zlo, zhi
         z0k = zlo[:-1]                                  # expansion point per interval
-        self.p_dz.value = self.alpha * dt * self.p_loss * np.exp(-z0k)   # 1/m taken on the zlo profile
-        mu1 = veh.thrust_min * np.exp(-z0k)
-        mu2 = veh.thrust_max * np.exp(-z0k)
+        self.p_dz.value = self.alpha * dt * self.p_loss / m_lo[:-1]   # 1/m taken on the zlo profile
+        mu1 = veh.thrust_min / m_lo[:-1]
+        mu2 = veh.thrust_max / m_lo[:-1]
         # s >= mu1 * (1 - (z - z0) + (z - z0)^2 / 2), expanded so each term is DPP.
         self.p_a.value = mu1 * (1.0 + z0k + 0.5 * z0k**2)
         self.p_b.value = mu1 * (1.0 + z0k)
@@ -121,7 +123,7 @@ class PDGSolver:
         ok = self.prob.status in ("optimal", "optimal_inaccurate")
         if not ok:
             return {"ok": False, "status": self.prob.status}
-        m = np.exp(self.z.value)
+        m = self.veh.m_dry * np.exp(self.z.value)
         return {"ok": True, "dt": dt, "r": self.r.value, "v": self.v.value,
                 "u": self.u.value, "m": m, "fuel": m0 - m[-1],
                 "thrust": self.u.value * m[:-1, None], "status": self.prob.status}

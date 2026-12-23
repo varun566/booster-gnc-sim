@@ -59,3 +59,10 @@
 - Open: guidance sometimes swings to the 25 degree tilt limit. The cause is not isolated (see README).
 - Open: CI has not run, and the repo is not public. See `HUMAN_STEPS.md`.
 - Next: the human steps.
+
+## After publishing: first CI run
+- The first CI run failed on one PDG test on Linux (random start 28): the slack gap was 0.102% against a 0.1% tolerance. The test was right.
+- Cause: the solver variables were badly scaled, so Clarabel stopped early (`optimal_inaccurate`) on up to 32 of 50 random starts.
+- Fix: variables are scaled to order one. No solve in that check stops early now, and the largest slack gap is about 2e-7. The tolerance did not change.
+- Side effect: re-planned landings differ. Two landing references were recorded again. Mission events up to landing-burn ignition are unchanged.
+- The honest numbers are slightly worse in places: 499 of 500 dispersed cases land within 1 m (it was 500), and the nominal mission has about 0.8 t of propellant left (it was 3.3 t). The mission planner ignores drag, so an accurate plan still burns extra propellant. Using SCvx in the mission is the next improvement.

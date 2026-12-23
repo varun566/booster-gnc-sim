@@ -51,9 +51,9 @@ class SCvxSolver(PDGSolver):
         assert self.prob_drag.is_dcp(dpp=True)
 
     def drag_accel(self, y: np.ndarray) -> np.ndarray:
-        """Drag acceleration in m/s^2 at y = (altitude, velocity, ln mass)."""
+        """Drag acceleration in m/s^2 at y = (altitude, velocity, ln(mass / dry mass))."""
         temp, _, rho = atmosphere(y[0])
-        return self.cd_scale * drag_force(self.veh, y[1:4], temp, rho) * math.exp(-y[4])
+        return self.cd_scale * drag_force(self.veh, y[1:4], temp, rho) * math.exp(-y[4]) / self.veh.m_dry
 
     def _linearize(self, r, v, z, dt):
         """First-order Taylor expansion of drag at every node, by central differences."""
@@ -80,7 +80,7 @@ class SCvxSolver(PDGSolver):
         first = super().solve(r0, v0, m0, tgo)                      # also sets every shared parameter
         dt = tgo / self.N
         if first["ok"]:
-            ref = [first["r"], first["v"], np.log(first["m"]), first["u"]]
+            ref = [first["r"], first["v"], np.log(first["m"] / self.veh.m_dry), first["u"]]
         else:
             # No drag-free plan exists, but drag may make one possible. Start from a straight line.
             w = np.linspace(0.0, 1.0, self.N + 1)[:, None]
@@ -123,6 +123,6 @@ class SCvxSolver(PDGSolver):
         defect = float(np.abs(self._defects(*ref, dt)).max())
         if defect > 0.05:                                           # virtual control still in use
             return {"ok": False, "iterations": it, "status": "infeasible with drag", "defect": defect}
-        m = np.exp(ref[2])
+        m = self.veh.m_dry * np.exp(ref[2])
         return {"ok": True, "dt": dt, "r": ref[0], "v": ref[1], "u": ref[3], "m": m, "fuel": m0 - m[-1],
                 "thrust": ref[3] * m[:-1, None], "status": "optimal", "iterations": it, "defect": defect}

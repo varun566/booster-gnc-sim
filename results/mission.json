@@ -72,10 +72,10 @@
     },
     {
       "event": "touchdown",
-      "t_s": 485.108101654087,
-      "altitude_m": -0.014449115842580795,
-      "air_speed_mps": 0.9996980313594108,
-      "mass_kg": 33344.71951632465
+      "t_s": 498.14810165408903,
+      "altitude_m": -0.01662296522408724,
+      "air_speed_mps": 0.9996861360122709,
+      "mass_kg": 30795.21536489519
     }
   ],
   "ascent_max_q_pa": 39255.96676045199,
@@ -90,12 +90,12 @@
     "ascent": 295000.0018369125,
     "boostback": 28193.974739212907,
     "entry": 17788.648389838963,
-    "landing": 10672.65735462348
+    "landing": 13222.16150605294
   },
-  "propellant_left_kg": 3344.7195163246506,
-  "landing_miss_m": 0.0005528332740679893,
-  "touchdown_speed_mps": 0.9996980313594102,
-  "guidance_solves": 163,
+  "propellant_left_kg": 795.2153648951899,
+  "landing_miss_m": 0.00041953536004253676,
+  "touchdown_speed_mps": 0.999686136012271,
+  "guidance_solves": 222,
   "guidance_failures": 0,
   "out_of_propellant": false,
   "machine": {
