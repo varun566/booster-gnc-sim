@@ -196,6 +196,7 @@ def fly_mission(cfg: MissionConfig | None = None) -> dict:
         "propellant_left_kg": float(land["m"] - BOOSTER_DRY),
         "landing_miss_m": land["miss"],
         "touchdown_speed_mps": land["touchdown_speed"],
+        "landing_max_turn_deg": land["max_turn_deg"],
         "guidance_solves": land["solves"],
         "guidance_failures": land["fails"],
         "out_of_propellant": land["out_of_prop"],

@@ -6,7 +6,7 @@ import pytest
 
 from gnc.constants import G0
 from gnc.guidance.pdg import PDGSolver
-from gnc.landing import fly_landing
+from gnc.landing import fly_landing, replan
 from gnc.vehicle import ILLUSTRATIVE_CD_TABLE, Vehicle
 
 R0 = np.array([400.0, -300.0, 1500.0])
@@ -72,12 +72,13 @@ def test_closed_loop_with_dispersions(setup):
 def test_nominal_landing_matches_reference(setup):
     """Regression check. The starter gave 3308.19 kg, but a third of its solves stopped early.
 
-    The reference was recorded again after the solver variables were scaled. test_dynamics.py still
+    The reference was recorded again after the solver variables were scaled and after guidance
+    gained its flight-time margin. test_dynamics.py still
     checks that the flight dynamics match the starter exactly.
     """
     _, solver, tf = setup
     res = fly_landing(solver, R0, V0, M0, tf)
-    assert res["fuel"] == pytest.approx(3443.841, rel=1e-2)
+    assert res["fuel"] == pytest.approx(3476.653, rel=1e-2)
     assert res["touchdown_speed"] == pytest.approx(0.99968, abs=0.02)
 
 
@@ -139,3 +140,25 @@ def test_closed_loop_lands_at_three_sigma(setup, name):
     assert res["miss"] < 1.0
     assert res["touchdown_speed"] < 2.0
     assert not res["out_of_prop"]
+
+
+@pytest.mark.slow
+def test_time_margin_stops_thrust_direction_swings(setup):
+    """Drag puts the vehicle behind its plan. Without a margin, guidance tilts hard to catch up."""
+    _, solver, tf = setup
+    old = fly_landing(solver, R0, V0, M0, tf, time_margin=0.0)
+    new = fly_landing(solver, R0, V0, M0, tf)
+    assert old["max_turn_deg"] > 20.0
+    assert new["max_turn_deg"] < 5.0
+    assert new["miss"] < 1.0 and new["touchdown_speed"] < 2.0
+
+
+def test_replan_keeps_the_margin_above_the_shortest_flight_time(setup):
+    _, solver, tf = setup
+    x = np.concatenate([R0, V0, [M0]])
+    plan, tgo, _ = replan(solver, x, tf, margin=0.03)          # tf is close to the shortest feasible time
+    assert plan is not None and tf < tgo < 1.1 * tf
+    assert solver.solve(R0, V0, M0, 0.97 * tgo)["ok"]          # arriving 3% earlier is still possible
+    assert not solver.solve(R0, V0, M0, 0.95 * tgo)["ok"]      # but the stretch was not excessive
+    again, same, solves = replan(solver, x, 1.2 * tf, margin=0.03)
+    assert again is not None and same == 1.2 * tf and solves == 2   # already has margin: unchanged

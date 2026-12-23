@@ -60,6 +60,7 @@ def run_case(args):
             "miss_m": res["miss"], "touchdown_mps": res["touchdown_speed"],
             "fuel_kg": float(res["fuel"]), "solves": res["solves"], "fails": res["fails"],
             "out_of_prop": res["out_of_prop"],
+            "max_turn_deg": res["max_turn_deg"],
             "wall_s": time.perf_counter() - t}
 
 
@@ -106,6 +107,8 @@ def bench_dispersion(cases, workers, seed, out):
         "touchdown_p95_mps": float(np.percentile(vtd, 95)), "touchdown_max_mps": float(vtd.max()),
         "touchdown_under_2mps_pct": float(100 * np.mean(vtd < 2.0)),
         "fuel_p99_kg": float(np.percentile(fuel, 99)),
+        "max_turn_p95_deg": float(np.percentile([r["max_turn_deg"] for r in rows], 95)),
+        "max_turn_max_deg": max(r["max_turn_deg"] for r in rows),
         "out_of_propellant_cases": sum(bool(r["out_of_prop"]) for r in rows),
         "guidance_cycles_without_plan": sum(r["fails"] for r in rows),
         "cases_with_a_failed_cycle": sum(r["fails"] > 0 for r in rows)})

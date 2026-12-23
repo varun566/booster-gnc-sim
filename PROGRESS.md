@@ -66,3 +66,11 @@
 - Fix: variables are scaled to order one. No solve in that check stops early now, and the largest slack gap is about 2e-7. The tolerance did not change.
 - Side effect: re-planned landings differ. Two landing references were recorded again. Mission events up to landing-burn ignition are unchanged.
 - The honest numbers are slightly worse in places: 499 of 500 dispersed cases land within 1 m (it was 500), and the nominal mission has about 0.8 t of propellant left (it was 3.3 t). The mission planner ignores drag, so an accurate plan still burns extra propellant. Using SCvx in the mission is the next improvement.
+
+## Fix: tilt swings in the landing burn
+- Cause: drag put the vehicle behind its plan, but guidance kept the arrival time until it became infeasible. The planner reached minimum thrust and then tilted to shed lift. This was a guidance problem, not a solver problem.
+- Not a fault: a smooth, steady tilt early in the burn cancels sideways motion. SCvx and zero-drag plans do this too.
+- Fix: `replan` keeps the flight time 3% above the shortest feasible one and stretches it in small steps.
+- The margin was chosen on the first 100 cases of seed 7 (2% still allowed a 14 degree step, 5% ran out of propellant) and then checked on 200 cases of seed 101. There, all landed within 1 m and the largest step was 6.6 degrees.
+- Seed 7, 500 cases: 499 within 1 m, no case out of propellant, all touchdowns under 2 m/s. `results/dispersion.json` now records the largest thrust-direction step.
+- Cost: more solves per guidance cycle. Two landing references were recorded again.

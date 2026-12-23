@@ -45,7 +45,7 @@ Intuitively, `G` is paid for in propellant, so the optimizer never carries `G` l
 
 The papers prove this for the continuous problem. This project also checks it numerically: `test_constraints_hold_from_random_starts` confirms, for 50 starts, that the propellant charged through the slack equals the propellant needed for the delivered thrust.
 
-Limit of the claim: if the flight time is fixed much longer than the fuel-optimal time, the vehicle must waste lift. Tilting is one way to do that, and then the argument in step 4 needs care.
+Limit of the claim: if the flight time is fixed much longer than the fuel-optimal time, the vehicle must waste lift. Tilting is one way to do that, and then the argument in step 4 needs care. Section 7 shows where this mattered in flight.
 
 ## 4. Remove the division by mass
 
@@ -81,7 +81,9 @@ With ambient pressure `p`, the flow is `m' = -(||T|| + p A_exit) / (Isp_vac g0)`
 
 Control is constant on each of `N = 40` intervals, so the position and velocity updates are exact for constant `u`. The problem is built once with CVXPY parameters (DPP), and each re-solve changes only numbers. Flight time is not a convex variable. `best_time_of_flight` finds it with a golden-section search.
 
-In closed loop, a fixed final time becomes infeasible: drag and thrust errors move the vehicle off the plan, and the fixed arrival time may no longer be reachable. `fly_landing` therefore tries nearby flight times and takes the first feasible one.
+In closed loop, a fixed final time becomes infeasible: drag and thrust errors move the vehicle off the plan, and the fixed arrival time may no longer be reachable. The final time is therefore free, and `replan` in `gnc/landing.py` adjusts it.
+
+Changing the final time only after it becomes infeasible is not enough. Drag slows the vehicle below its plan. With the old arrival time, the plan throttles down to minimum thrust, and after that the only way to fall faster is to tilt and shed lift. The thrust then swings to the 25 degree tilt limit, the plan turns infeasible, the time jumps, and the cycle repeats. The fix keeps the flight time 3% above the shortest feasible one and stretches it in small steps. A larger margin makes the vehicle loiter and burn more propellant: with 5%, some dispersed cases ran out.
 
 ## 8. Adding drag: successive convexification
 

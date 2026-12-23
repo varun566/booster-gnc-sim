@@ -35,6 +35,8 @@ def build() -> str:
         ["Propellant and guidance, same cases",
          f"fuel p99 {disp['fuel_p99_kg']:.0f} kg, {disp['out_of_propellant_cases']} out of propellant, "
          f"{disp['cases_with_a_failed_cycle']} cases had at least one guidance cycle with no new plan"],
+        ["Largest thrust-direction step, same cases",
+         f"p95 {disp['max_turn_p95_deg']:.1f} deg, max {disp['max_turn_max_deg']:.1f} deg"],
         [f"Two-body energy drift, {energy['orbits']} orbits, dt = {energy['dt_s']:.0f} s",
          f"{energy['max_relative_energy_drift']:.1e} relative"],
         ["Test suite", f"{tests['passed']} passed, {tests['failed'] + tests['errors']} failed"],

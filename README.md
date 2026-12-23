@@ -24,12 +24,13 @@ Measured on Apple M4 Pro, 14 cores, Python 3.12.16. This section is generated fr
 
 | Benchmark | Result |
 | --- | --- |
-| PDG solve time, 40 nodes, Clarabel | 7.6 ms median, 8.9 ms p95 over the 109 feasible of 200 solves (7.1 ms median, 9.2 ms max over all 200) |
-| 500 dispersed closed-loop landings | 99.8% within 1 m, miss p95 0.24 m, max 1.08 m |
-| Touchdown speed, same cases | p95 1.17 m/s, max 4.05 m/s, 99.8% under 2 m/s |
-| Propellant and guidance, same cases | fuel p99 4056 kg, 1 out of propellant, 60 cases had at least one guidance cycle with no new plan |
+| PDG solve time, 40 nodes, Clarabel | 7.1 ms median, 8.1 ms p95 over the 109 feasible of 200 solves (6.8 ms median, 8.7 ms max over all 200) |
+| 500 dispersed closed-loop landings | 99.8% within 1 m, miss p95 0.31 m, max 1.03 m |
+| Touchdown speed, same cases | p95 1.16 m/s, max 1.37 m/s, 100.0% under 2 m/s |
+| Propellant and guidance, same cases | fuel p99 3979 kg, 0 out of propellant, 96 cases had at least one guidance cycle with no new plan |
+| Largest thrust-direction step, same cases | p95 3.1 deg, max 3.4 deg |
 | Two-body energy drift, 10 orbits, dt = 1 s | 2.9e-14 relative |
-| Test suite | 243 passed, 0 failed |
+| Test suite | 245 passed, 0 failed |
 
 ### Nominal mission
 
@@ -45,43 +46,43 @@ Measured on Apple M4 Pro, 14 cores, Python 3.12.16. This section is generated fr
 | entry burn start | 389.0 | 40.00 | 1367 | 61.8 |
 | entry burn cutoff | 402.6 | 27.36 | 450 | 44.0 |
 | landing burn ignition | 435.6 | 9.46 | 533 | 44.0 |
-| touchdown | 498.1 | 0.00 | 1 | 30.8 |
+| touchdown | 488.6 | 0.00 | 1 | 32.5 |
 
 | Nominal mission | Value |
 | --- | --- |
 | Ascent max-Q | 39 kPa |
 | Entry max-Q, engines off | 344 kPa |
 | Entry max-Q, with entry burn | 63 kPa (limit 80 kPa) |
-| Booster propellant: boostback, entry, landing, left | 28.2 t, 17.8 t, 13.2 t, 0.8 t |
-| Landing miss and touchdown speed | 0.0 cm, 1.00 m/s (no wind, no dispersions) |
+| Booster propellant: boostback, entry, landing, left | 28.2 t, 17.8 t, 11.5 t, 2.5 t |
+| Landing miss and touchdown speed | 0.4 cm, 1.00 m/s (no wind, no dispersions) |
 
 ### Planning with and without drag
 
 | Start | Drag level | Planner | Open-loop miss (m) | Closed-loop fuel (kg) | Closed-loop miss (m) | Touchdown (m/s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| benchmark start, 1.5 km at 93 m/s | 0.0 | PDG | 0.0 | 3061 | 0.07 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 0.0 | SCvx | 0.0 | 3061 | 0.07 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 0.5 | PDG | 175.9 | 3376 | 0.00 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 0.5 | SCvx | 0.0 | 2834 | 0.60 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 1.0 | PDG | 313.6 | 3451 | 0.00 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 1.0 | SCvx | 0.0 | 2837 | 0.27 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 1.5 | PDG | 425.4 | 3702 | 0.00 | 1.00 |
-| benchmark start, 1.5 km at 93 m/s | 1.5 | SCvx | 0.0 | 2813 | 0.02 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 0.0 | PDG | 0.0 | 12882 | 0.01 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 0.0 | SCvx | 0.0 | 12895 | 0.01 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 0.5 | PDG | 2898.7 | 12931 | 0.00 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 0.5 | SCvx | 13.4 | 10371 | 0.00 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 1.0 | PDG | 4444.4 | 13207 | 0.00 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 1.0 | SCvx | 17.7 | 8860 | 0.02 | 1.00 |
-| mission-like start, 9.5 km at 534 m/s | 1.5 | PDG | 5464.6 | 13543 | 0.00 | 0.98 |
-| mission-like start, 9.5 km at 534 m/s | 1.5 | SCvx | 22.6 | 8330 | 0.02 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 0.0 | PDG | 0.0 | 3443 | 0.02 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 0.0 | SCvx | 0.0 | 3455 | 0.03 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 0.5 | PDG | 175.9 | 3442 | 0.02 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 0.5 | SCvx | 0.0 | 3014 | 0.03 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 1.0 | PDG | 313.6 | 3467 | 0.01 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 1.0 | SCvx | 0.0 | 2905 | 0.01 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 1.5 | PDG | 425.4 | 3502 | 0.02 | 1.00 |
+| benchmark start, 1.5 km at 93 m/s | 1.5 | SCvx | 0.0 | 2974 | 0.03 | 1.00 |
+| mission-like start, 9.5 km at 534 m/s | 0.0 | PDG | 0.0 | 13551 | 0.00 | 0.98 |
+| mission-like start, 9.5 km at 534 m/s | 0.0 | SCvx | 0.0 | 13555 | 0.00 | 0.98 |
+| mission-like start, 9.5 km at 534 m/s | 0.5 | PDG | 2898.7 | 13021 | 0.00 | 1.00 |
+| mission-like start, 9.5 km at 534 m/s | 0.5 | SCvx | 13.4 | 10286 | 0.06 | 1.00 |
+| mission-like start, 9.5 km at 534 m/s | 1.0 | PDG | 4444.4 | 12771 | 0.00 | 1.00 |
+| mission-like start, 9.5 km at 534 m/s | 1.0 | SCvx | 17.7 | 8980 | 0.07 | 1.00 |
+| mission-like start, 9.5 km at 534 m/s | 1.5 | PDG | 5464.6 | 12758 | 0.00 | 1.00 |
+| mission-like start, 9.5 km at 534 m/s | 1.5 | SCvx | 22.6 | 8722 | 0.03 | 1.00 |
 
 | Planner and start | Median plan time (ms) |
 | --- | --- |
-| PDG, benchmark start, 1.5 km at 93 m/s | 7.6 |
-| SCvx, benchmark start, 1.5 km at 93 m/s | 52.8 |
-| PDG, mission-like start, 9.5 km at 534 m/s | 7.7 |
-| SCvx, mission-like start, 9.5 km at 534 m/s | 71.4 |
+| PDG, benchmark start, 1.5 km at 93 m/s | 7.7 |
+| SCvx, benchmark start, 1.5 km at 93 m/s | 53.1 |
+| PDG, mission-like start, 9.5 km at 534 m/s | 6.9 |
+| SCvx, mission-like start, 9.5 km at 534 m/s | 67.7 |
 
 ### Guidance rate and gate height
 
@@ -89,22 +90,22 @@ Measured on Apple M4 Pro, 14 cores, Python 3.12.16. This section is generated fr
 
 | Rate (Hz) | Gate (m) | Within 1 m (%) | Miss p95 (m) | Touchdown p95 (m/s) | Mean fuel (kg) | Out of propellant | Solves per flight second |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 2.5 | 100.0 | 0.22 | 3.89 | 3067 | 0 | 1.3 |
-| 1 | 5 | 100.0 | 0.28 | 1.46 | 3250 | 0 | 1.2 |
-| 1 | 10 | 100.0 | 0.42 | 1.17 | 3616 | 0 | 1.1 |
-| 1 | 20 | 97.5 | 0.50 | 9.40 | 4301 | 7 | 0.9 |
-| 2 | 2.5 | 100.0 | 0.12 | 3.12 | 3008 | 0 | 2.3 |
-| 2 | 5 | 100.0 | 0.19 | 1.28 | 3197 | 0 | 2.1 |
-| 2 | 10 | 97.5 | 0.42 | 1.17 | 3560 | 0 | 1.8 |
-| 2 | 20 | 97.5 | 0.47 | 7.38 | 4271 | 6 | 1.4 |
-| 4 | 2.5 | 100.0 | 0.15 | 3.28 | 2966 | 0 | 4.2 |
-| 4 | 5 | 100.0 | 0.12 | 1.31 | 3165 | 0 | 3.7 |
-| 4 | 10 | 97.5 | 0.23 | 1.17 | 3530 | 0 | 3.3 |
-| 4 | 20 | 97.5 | 0.45 | 7.04 | 4249 | 5 | 2.6 |
-| 10 | 2.5 | 100.0 | 0.06 | 2.03 | 2913 | 0 | 9.8 |
-| 10 | 5 | 97.5 | 0.19 | 1.70 | 3086 | 0 | 9.3 |
-| 10 | 10 | 97.5 | 0.22 | 1.17 | 3472 | 0 | 7.9 |
-| 10 | 20 | 100.0 | 0.44 | 4.29 | 4202 | 5 | 6.0 |
+| 1 | 2.5 | 100.0 | 0.32 | 3.20 | 2807 | 0 | 5.4 |
+| 1 | 5 | 100.0 | 0.55 | 1.40 | 2988 | 0 | 4.9 |
+| 1 | 10 | 97.5 | 0.62 | 1.17 | 3366 | 0 | 4.2 |
+| 1 | 20 | 97.5 | 0.60 | 1.48 | 4105 | 2 | 3.3 |
+| 2 | 2.5 | 100.0 | 0.27 | 2.10 | 2897 | 0 | 8.8 |
+| 2 | 5 | 100.0 | 0.43 | 1.21 | 3080 | 0 | 8.2 |
+| 2 | 10 | 97.5 | 0.40 | 1.17 | 3456 | 0 | 7.0 |
+| 2 | 20 | 97.5 | 0.46 | 6.22 | 4186 | 3 | 5.5 |
+| 4 | 2.5 | 100.0 | 0.25 | 2.00 | 2923 | 0 | 14.1 |
+| 4 | 5 | 100.0 | 0.34 | 1.20 | 3111 | 0 | 13.0 |
+| 4 | 10 | 97.5 | 0.34 | 1.17 | 3490 | 0 | 11.2 |
+| 4 | 20 | 97.5 | 0.46 | 5.88 | 4217 | 3 | 8.8 |
+| 10 | 2.5 | 100.0 | 0.24 | 1.99 | 2933 | 0 | 26.2 |
+| 10 | 5 | 100.0 | 0.34 | 1.20 | 3121 | 0 | 24.3 |
+| 10 | 10 | 100.0 | 0.33 | 1.17 | 3499 | 0 | 20.9 |
+| 10 | 20 | 97.5 | 0.45 | 5.89 | 4225 | 3 | 16.4 |
 <!-- results:end -->
 
 ![Landing burn](results/plots/landing_burn.png)
@@ -130,8 +131,7 @@ Docs: [PDG derivation](docs/pdg_derivation.md), [validation](docs/validation.md)
 
 - This is a point-mass model with perfect navigation and instant thrust direction changes. Real landings are harder.
 - Wind and parameter dispersions are applied to the landing burn only. The nominal mission has none, so its centimetre-level miss is not an accuracy claim.
-- The mission uses the drag-free PDG. From a mission-like start with drag, SCvx lands on less propellant but takes several times longer per plan (see the drag table). The nominal mission lands with only a small propellant margin for this reason.
-- Landing guidance sometimes swings thrust to the 25 degree tilt limit for short periods. This also happens with zero drag and with SCvx, and the cause has not been isolated. The point-mass model follows such swings instantly. A real vehicle could not, so a tilt-rate limit would be the next step.
+- The mission uses the drag-free PDG. From a mission-like start with drag, SCvx lands on less propellant but takes several times longer per plan (see the drag table).
 - The booster does not steer between boostback cutoff and the landing burn.
 
 ## References
