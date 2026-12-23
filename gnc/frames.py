@@ -11,7 +11,6 @@ import numpy as np
 
 from .constants import OMEGA_EARTH, R_EARTH
 
-
 Vectors = tuple[np.ndarray, np.ndarray]     # (position m, velocity m/s)
 
 
